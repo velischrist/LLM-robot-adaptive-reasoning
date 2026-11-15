@@ -8,6 +8,8 @@ Work through one numbered step at a time. At each checkpoint, explain the design
 
 1. **Run the CaP-X baseline.** Confirm access to a Linux/CUDA machine, choose an LLM/API budget, and pin the CaP-X revision. Install only the Robosuite simulator family and reproduce one Franka cube-stacking episode using an existing configuration. **Checkpoint:** a saved rollout and reproducible run command.
 
+   **Completed follow-up: test a cube disturbance.** Move the green cube once by 6 cm after 3 simulation seconds, independently of the policy. Run CaP-X with multi-turn visual feedback. **Checkpoint:** observe failure without replanning and recovery with one regeneration.
+
 2. **Define the supervisor interface.** Expose checkpoints between robot primitives in CaP-X's generated programs; verify that execution can pause and resume. `continue` executes the next queued step; `fast` and `deep` regenerate the remaining plan with different reasoning budgets. Disable `continue` when no executable step remains. Use the same initial planning procedure for every policy. **Checkpoint:** manually exercise all three choices in cube stacking.
 
 3. **Define observations, reward, and logging.** Begin with compact features: subtask, queued action, estimated object/gripper poses, grasp status, recent failures, observation confidence, and elapsed time. Maintain estimates and confidence from observation history as an approximate belief; keep simulator ground truth out of policy inputs. Log observations, decisions, durations, outcomes, and next observations. **Checkpoint:** inspect one complete trajectory together.
