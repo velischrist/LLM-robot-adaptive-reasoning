@@ -33,6 +33,13 @@ PYTHONPATH="/workspace/LLM-robot-adaptive-reasoning:${PYTHONPATH:-}" \
 
 For the disturbed task, change `--config-path` to `/workspace/LLM-robot-adaptive-reasoning/experiments/cube_disturbance/disturbed_cube_stack_multiturn.yaml` and `--output-dir` to `./outputs/disturbed_cube_stack_multiturn`.
 
+For restacking, use the existing
+`env_configs/cube_restack/franka_robosuite_cube_restack_multiturn_vf.yaml`
+and a separate output directory. No project YAML or Python adapter is needed.
+Use unmodified upstream cube-stack and restacking environments: our previous
+cube-placement seeding changes have been removed. Upstream trial IDs do not
+guarantee reproducible initial cube placement.
+
 ## Structure
 
 - **Configuration:** YAML selects the simulator, task instructions, APIs, and feedback settings.
