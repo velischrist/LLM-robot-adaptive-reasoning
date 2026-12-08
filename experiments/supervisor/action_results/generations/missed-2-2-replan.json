@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "4a3d115d3854b62940791ac7f480a87ec050997a0d865dfee1366377f43293ef",
+  "effort": "medium",
+  "program": "REGENERATE\n```python\nimport numpy as np\n\n# Clear the green cube from the top of the red cube\ngreen_pos, _, green_ext = get_object_pose('green cube', return_bbox_extent=True)\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose('green cube')\n\nopen_gripper()\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\ngoto_pose(green_grasp_pos + np.array([0.0, 0.0, 0.15]), green_grasp_quat)\n\nred_pos, _, red_ext = get_object_pose('red cube', return_bbox_extent=True)\n\n# Place green cube on the table\ntarget_green_pos = np.array([0.35, 0.15, red_pos[2]])\ngoto_pose(target_green_pos, green_grasp_quat, z_approach=0.1)\nopen_gripper()\ngoto_pose(target_green_pos + np.array([0.0, 0.0, 0.15]), green_grasp_quat)\n\n# Pick up red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\n\n# Update green cube position after placement\ngreen_pos_new, _, _ = get_object_pose('green cube')\n\n# Place red cube on top of green cube\nplace_pos = green_pos_new + np.array([0.0, 0.0, green_ext[2]/2 + red_ext[2]/2])\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\nhome_pose()\n```",
+  "response_id": "gen-1796501532-Tk0FwlV1BMnBd9eT5y5g",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 17.78962447005324
+}

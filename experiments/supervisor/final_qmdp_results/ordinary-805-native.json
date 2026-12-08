@@ -1,0 +1,43 @@
+{
+  "case": "ordinary",
+  "seed": 805,
+  "arm": "native",
+  "start": "f7d9f4a8b44a58bfdc209cb2de19c64d8c4d26f29c4950fa5c8988781ddf316d",
+  "status": "finish",
+  "success": true,
+  "total_s": 104.61898526013829,
+  "measured_s": 62.24295671796426,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 42.376028542174026
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to prepare for grasping\nopen_gripper()\n\n# Get poses and bounding box extents for both cubes\nred_obj_pos, _, red_bbox = get_object_pose('red cube', return_bbox_extent=True)\ngreen_obj_pos, _, green_bbox = get_object_pose('green cube', return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\n\n# Move to the red cube and grasp it with a top-down approach\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the precise placement position\nplace_pos = green_obj_pos.copy()\n\n# The Z coordinate for placement should be the top of the green cube \n# plus the offset of the grasp TCP from the bottom of the red cube\ntop_of_green = green_obj_pos[2] + green_bbox[2] / 2\ntcp_z_offset = red_grasp_pos[2] - (red_obj_pos[2] - red_bbox[2] / 2)\nplace_pos[2] = top_of_green + tcp_z_offset + 0.005 # Add a small 5mm offset to prevent hard collisions\n\n# Move to the placement position above the green cube\n# Using the grasp quaternion preserves the orientation\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose safely\nhome_pose()",
+  "initial_id": "gen-1796679205-iBhkfcm9Jmf2dlFy9omY",
+  "turns": [
+    {
+      "request": "a64017ea8d0c384dda2421e42ac96cc0f15da0a3b127985d1c5550a909f52070",
+      "stage": "initial",
+      "key": "initial-805",
+      "id": "gen-1796679205-iBhkfcm9Jmf2dlFy9omY",
+      "seconds": 42.38419828400947
+    },
+    {
+      "request": "0033cffbb1cb571e9a8e30ca2e6af1f38e2eca7776053f39d8dae24c8abb9d61",
+      "stage": "automatic",
+      "key": "ordinary-805-native-turn-1",
+      "id": "gen-1796679760-56vbTjDj7872vnfifxE7",
+      "seconds": 43.70825236104429
+    },
+    {
+      "request": "cd5228754b452af1795a51392062fcde07334e0e794a894bcd5fcb91e7643406",
+      "stage": "automatic",
+      "key": "ordinary-805-native-turn-2",
+      "id": "gen-1796679812-G4GbUMg05yJRF3r4Beje",
+      "seconds": 3.004829295910895
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "d41ef3ae0aed8f3074f85b7321e0138bd48316999f4cb495d79f5461e01bc7b4"
+}

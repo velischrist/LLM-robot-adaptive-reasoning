@@ -1,0 +1,43 @@
+{
+  "case": "stale",
+  "seed": 227,
+  "arm": "native",
+  "start": "c811253ab6bef5e30dae05ccaa12f59d6ae64169da993d1ed8223b437d04e38e",
+  "status": "finish",
+  "success": true,
+  "total_s": 82.28329016105272,
+  "measured_s": 82.28329016105272,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Open gripper before approaching\nopen_gripper()\n\n# Approach and grasp the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and dimensions of the green cube and red cube to compute placement height\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate the target position: centered on the green cube, resting on top of it\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_extent[2] / 2 + red_extent[2] / 2 + 0.005)\n\n# Move to the place position\ngoto_pose(place_pos, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+  "initial_id": "gen-1796629698-qMex0RkvgJhcrgL53eKV",
+  "turns": [
+    {
+      "request": "097a91a21283d17ce07f540e11fe3cf106182ce4992c534560ad8c8e7015d365",
+      "stage": "initial",
+      "key": "initial-227",
+      "id": "gen-1796629698-qMex0RkvgJhcrgL53eKV",
+      "seconds": 14.59476302890107
+    },
+    {
+      "request": "a21faed6804ee44569f4406335364c6cd4602b5d9d517311e1885d58d2225a64",
+      "stage": "automatic",
+      "key": "stale-227-native-turn-1",
+      "id": "gen-1796629720-yiPt4NZB9vhOumD6P5gi",
+      "seconds": 52.4591579339467
+    },
+    {
+      "request": "f8ac3fae43f38b0d723bb8faa287b52af0aa805a1ef56532dde88a9ff8b02d99",
+      "stage": "automatic",
+      "key": "stale-227-native-turn-2",
+      "id": "gen-1796629777-6tSRPHCUrvE9TPjcObsP",
+      "seconds": 3.087347076041624
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "b8772ed846fb3961e8ba8ba95826c099ec4fe1da6a0a87123a49960f747c65e1"
+}

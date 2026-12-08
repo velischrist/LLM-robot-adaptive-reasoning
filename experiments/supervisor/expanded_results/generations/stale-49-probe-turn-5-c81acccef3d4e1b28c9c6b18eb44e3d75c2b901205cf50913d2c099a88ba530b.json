@@ -1,0 +1,23 @@
+{
+  "key": "stale-49-probe-turn-5",
+  "sha256": "c81acccef3d4e1b28c9c6b18eb44e3d75c2b901205cf50913d2c099a88ba530b",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 83.64861408201978,
+  "reply": {
+    "id": "gen-1796625861-pCCNpstvSgTzXUJUNjZL",
+    "object": "chat.completion",
+    "created": 1796625861,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open before starting\nopen_gripper()\n\n# Get initial pose and extent of the red cube\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Calculate the world-frame offset between the grasp position and the red cube's center\ngrasp_offset = red_grasp_pos - red_pos\n\n# Move to grasp the red cube\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube high enough to avoid any collisions\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, red_grasp_quat)\n\n# Get the green cube's position and extent (evaluate after grasp in case it was bumped)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the target position for the red cube's center\ntarget_red_pos = green_pos.copy()\n# Add half-heights of both cubes plus a 3cm drop buffer to prevent collision during placement\ntarget_red_pos[2] = green_pos[2] + (green_ext[2] + red_ext[2]) / 2.0 + 0.03\n\n# Calculate the gripper placement position using the same offset\nplace_pos = target_red_pos + grasp_offset\n\n# Move to the placement position and drop the red cube\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Retreat upwards to avoid knocking the stack over\npost_place_pos = place_pos.copy()\npost_place_pos[2] += 0.2\ngoto_pose(post_place_pos, red_grasp_quat)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

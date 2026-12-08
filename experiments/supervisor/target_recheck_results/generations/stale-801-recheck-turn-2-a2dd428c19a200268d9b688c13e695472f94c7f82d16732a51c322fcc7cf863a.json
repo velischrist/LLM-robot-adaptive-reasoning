@@ -1,0 +1,23 @@
+{
+  "key": "stale-801-recheck-turn-2",
+  "sha256": "a2dd428c19a200268d9b688c13e695472f94c7f82d16732a51c322fcc7cf863a",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 16.249390012118965,
+  "reply": {
+    "id": "gen-1796684558-GuRC4zDL7ZP0z3eX8ORd",
+    "object": "chat.completion",
+    "created": 1796684558,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get object poses and extents\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Execute grasp\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Calculate the new position for the red cube (centered on top of the green cube)\nplace_pos = np.copy(green_pos)\n# Set Z to the top surface of the green cube plus half the height of the red cube\nplace_pos[2] += (green_bbox[2] / 2.0 + red_bbox[2] / 2.0 + 0.005) # Added 5mm clearance\n\n# The TCP grasps the red cube with an offset: tcp_offset = grasp_pos - red_pos\n# So to place the red cube at place_pos, TCP should be at place_pos + tcp_offset\ntcp_offset = grasp_pos - red_pos\ntarget_tcp = place_pos + tcp_offset\n\n# Execute placement\ngoto_pose(target_tcp, grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Return home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

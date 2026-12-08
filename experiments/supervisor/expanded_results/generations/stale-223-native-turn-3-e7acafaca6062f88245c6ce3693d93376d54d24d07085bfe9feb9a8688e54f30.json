@@ -1,0 +1,23 @@
+{
+  "key": "stale-223-native-turn-3",
+  "sha256": "e7acafaca6062f88245c6ce3693d93376d54d24d07085bfe9feb9a8688e54f30",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 68.71802476420999,
+  "reply": {
+    "id": "gen-1796628706-I0ahfSlKmyaRisRbecox",
+    "object": "chat.completion",
+    "created": 1796628706,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get poses and extents of the cubes\npos_green, _, ext_green = get_object_pose('green cube', return_bbox_extent=True)\npos_red, _, ext_red = get_object_pose('red cube', return_bbox_extent=True)\n\n# Use standard downward orientation for grasping and placing\nquat_down = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Calculate grasp position at the center of the red cube\npos_grasp = pos_red.copy()\n\nopen_gripper()\ngoto_pose(pos_grasp, quat_down, z_approach=0.1)\nclose_gripper()\n\n# Calculate placement position on top of the green cube\npos_place = pos_green.copy()\n# Z offset: top of the green cube + 5mm drop clearance + half-height of the red cube\npos_place[2] = pos_green[2] + (ext_green[2] / 2.0) + 0.005 + (ext_red[2] / 2.0)\n\n# Place the red cube\ngoto_pose(pos_place, quat_down, z_approach=0.1)\nopen_gripper()\n\n# Return home safely\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

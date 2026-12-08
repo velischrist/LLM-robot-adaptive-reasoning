@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "2c1113f1109d44be425eeabd9791ad7e10cc86836cab8cd7084fe68b7318f006",
+  "effort": "high",
+  "program": "import numpy as np\n\n# Use standard downward orientation\nquat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Get current red cube position to lift it straight up to a safe height\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\nsafe_lift_pos = np.array([red_pos[0], red_pos[1], 0.25])\ngoto_pose(safe_lift_pos, quat, z_approach=0.0)\n\n# Get green cube pose to determine stacking location\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate placement height\nplace_z = green_pos[2] + green_extent[2] / 2 + red_extent[2] / 2\nplace_pos = np.array([green_pos[0], green_pos[1], place_z])\n\n# Move to the place position with approach and release\ngoto_pose(place_pos, quat, z_approach=0.1)\nopen_gripper()",
+  "response_id": "gen-1796437927-M1cjSDcaKircSpY434l5",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 20.83473554602824
+}

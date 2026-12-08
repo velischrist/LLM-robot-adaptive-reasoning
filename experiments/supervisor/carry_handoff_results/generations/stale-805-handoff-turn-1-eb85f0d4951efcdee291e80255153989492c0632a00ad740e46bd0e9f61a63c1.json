@@ -1,0 +1,23 @@
+{
+  "key": "stale-805-handoff-turn-1",
+  "sha256": "eb85f0d4951efcdee291e80255153989492c0632a00ad740e46bd0e9f61a63c1",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 38.745184486033395,
+  "reply": {
+    "id": "gen-1796687465-l0JzOlSRdO6uBeBGprHi",
+    "object": "chat.completion",
+    "created": 1796687465,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Use the current orientation and position to lift\ncurr_xyz = np.array([0.6747, 0.1164, -0.1068])\ncurr_quat = np.array([-0.07947817, 0.44310367, 0.88907853, 0.08295609])\nred_z_pre = -0.0923\n\n# Vertical lift to check possession\nlift_xyz = curr_xyz.copy()\nlift_xyz[2] += 0.15\ngoto_pose(lift_xyz, curr_quat)\n\n# Measure red cube\nred_pos, _, red_bbox = get_object_pose('red cube', return_bbox_extent=True)\n\n# Conditional retry if red stayed on the table\nif red_pos[2] < red_z_pre + 0.05:\n    open_gripper()\n    red_pos, _, red_bbox = get_object_pose('red cube', return_bbox_extent=True)\n    red_z_pre = red_pos[2]\n    fresh_grasp_pos, fresh_grasp_quat = sample_grasp_pose('red cube')\n    \n    goto_pose(fresh_grasp_pos, fresh_grasp_quat, z_approach=0.1)\n    close_gripper()\n    \n    # Lift again\n    lift_xyz = fresh_grasp_pos.copy()\n    lift_xyz[2] += 0.15\n    curr_quat = fresh_grasp_quat\n    goto_pose(lift_xyz, curr_quat)\n    \n    # Remeasure red\n    red_pos, _, red_bbox = get_object_pose('red cube', return_bbox_extent=True)\n\n# Proceed to placement if we have the red cube\nif red_pos[2] >= red_z_pre + 0.05:\n    # Obtain clear view of green cube and compute placement\n    green_pos, _, green_bbox = get_object_pose('green cube', return_bbox_extent=True)\n    \n    # Compute the successful grasp's offset (from bottom of red cube to TCP)\n    tcp_z_offset = lift_xyz[2] - (red_pos[2] - red_bbox[2] / 2)\n    \n    place_pos = green_pos.copy()\n    place_pos[2] = green_pos[2] + green_bbox[2] / 2 + tcp_z_offset + 0.005\n    \n    goto_pose(place_pos, curr_quat, z_approach=0.1)\n    open_gripper()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

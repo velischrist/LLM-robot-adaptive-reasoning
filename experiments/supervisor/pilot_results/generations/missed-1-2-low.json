@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "b0df5d1976558615ad3fd0a44ea4d5c8b4ed06799f82e858c179939a6f310998",
+  "effort": "low",
+  "program": "import numpy as np\n\n# Define default downward orientation\nquat_down = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Get the pose of the green cube\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Get the pose of the red cube\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# The green cube is currently on top of the red cube. We need to unstack it first.\n# 1. Pick up the green cube\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\ngoto_pose(green_grasp_pos + np.array([0, 0, 0.15]), green_grasp_quat)\n\n# 2. Place the green cube on the table (offsetting Y)\ntable_place_pos = green_pos + np.array([0.0, 0.15, 0.0])\ntable_place_pos[2] = green_ext[2] / 2.0  # place on table surface\ngoto_pose(table_place_pos, quat_down, z_approach=0.1)\nopen_gripper()\ngoto_pose(table_place_pos + np.array([0, 0, 0.15]), quat_down)\n\n# 3. Pick up the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\ngoto_pose(red_grasp_pos + np.array([0, 0, 0.15]), red_grasp_quat)\n\n# 4. Place the red cube on top of the green cube\n# Update green cube position since we moved it\nnew_green_pos, _, _ = get_object_pose(\"green cube\")\nplace_pos = new_green_pos.copy()\nplace_pos[2] += green_ext[2]  # Add green cube's height\n\ngoto_pose(place_pos, quat_down, z_approach=0.1)\nopen_gripper()\ngoto_pose(place_pos + np.array([0, 0, 0.15]), quat_down)\n\nhome_pose()",
+  "response_id": "gen-1796437977-LpWM9h4mBazbVIUPOtdc",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 13.15152474399656
+}

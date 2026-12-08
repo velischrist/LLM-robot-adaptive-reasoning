@@ -1,0 +1,23 @@
+{
+  "key": "stale-231-fitted_q-turn-7",
+  "sha256": "21ffee2f05403ecd0c07d7eb2b1554c90c8b8999c73c73a5e34c666baf28f767",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 27.655107506085187,
+  "reply": {
+    "id": "gen-1796634315-SzhnhSsMjWWqf9I5tCZf",
+    "object": "chat.completion",
+    "created": 1796634315,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper\nopen_gripper()\n\n# Get the center pose and extent of the red cube\nred_center, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and grasp it\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and extent of the green cube\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the place position\nplace_pos = np.copy(green_pos)\n# The Z position is the top of the green cube + half the red cube height + the relative Z offset of the grasp pose\nplace_pos[2] = green_pos[2] + (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + (red_pos[2] - red_center[2]) + 0.005\n\n# Move to the place position using the same orientation as the grasp\ngoto_pose(place_pos, red_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Move back to a safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

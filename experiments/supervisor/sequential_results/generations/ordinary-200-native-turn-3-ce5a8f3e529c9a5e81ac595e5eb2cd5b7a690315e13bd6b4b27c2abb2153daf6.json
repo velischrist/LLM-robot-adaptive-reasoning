@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-200-native-turn-3",
+  "sha256": "ce5a8f3e529c9a5e81ac595e5eb2cd5b7a690315e13bd6b4b27c2abb2153daf6",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 13.063611972844228,
+  "reply": {
+    "id": "gen-1796606595-lmr0tHWbPKdBLwKCiGI4",
+    "object": "chat.completion",
+    "created": 1796606595,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper\nopen_gripper()\n\n# Get a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose('red cube')\n\n# Move to the grasp pose with an approach from above\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\n\n# Close the gripper to grasp the red cube\nclose_gripper()\n\n# Get the pose and bounding box extent of the green cube\ngreen_pos, _, green_extent = get_object_pose('green cube', return_bbox_extent=True)\n\n# Calculate the placement position\nplace_pos = green_pos.copy()\n\n# The bounding box dimensions might be swapped due to orientation, so use the maximum dimension as the cube size\ncube_size = np.max(green_extent)\n\n# The center of the green cube is at green_pos. The top is roughly at green_pos[2] + cube_size / 2.\n# Adding cube_size places the TCP safely above the top surface to drop the red cube.\nplace_pos[2] += cube_size\n\n# Use the standard downward orientation\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Move to the placement position with an approach from above\ngoto_pose(place_pos, place_quat, z_approach=0.1)\n\n# Open the gripper to place the red cube\nopen_gripper()\n\n# Move to the home pose to clear the view\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

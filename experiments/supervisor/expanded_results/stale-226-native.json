@@ -1,0 +1,57 @@
+{
+  "case": "stale",
+  "seed": 226,
+  "arm": "native",
+  "start": "fab15b6721384fe3c235e703a4a91498a9ec3ea27f801d756d0b25a55fc6f9b4",
+  "status": "finish",
+  "success": true,
+  "total_s": 145.4253662840929,
+  "measured_s": 116.84671266400255,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 28.578653620090336
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper fully before grasping\nopen_gripper()\n\n# Get the initial poses and bounding box extents of the cubes\npos_red, _, ext_red = get_object_pose(\"red cube\", return_bbox_extent=True)\npos_green, _, ext_green = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a valid grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube with a top-down approach and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the target position for the red cube's center\n# We want the red cube's bottom resting on the green cube's top surface.\ndesired_red_pos = np.array([\n    pos_green[0],\n    pos_green[1],\n    pos_green[2] + (ext_green[2] / 2.0) + (ext_red[2] / 2.0) + 0.01  # adding 1cm clearance for drop\n])\n\n# Compute the translation vector for the red cube\ndelta_translation = desired_red_pos - pos_red\n\n# Apply the exact same translation to the gripper's grasp position\n# This avoids needing to compute the offset between the object center and gripper center\nplace_pos = grasp_pos + delta_translation\n\n# Move to the placement position over the green cube, maintaining the grasp orientation\n# Use a higher z_approach to avoid sideways collisions with the green cube while approaching\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Return the robot to its safe home pose\nhome_pose()",
+  "initial_id": "gen-1796629431-s1DXs0yprB7LvBE6Ti32",
+  "turns": [
+    {
+      "request": "09b9bf39d6a54d02705dc53709600a1f93487cca692f3a8f972fdd39060d2179",
+      "stage": "initial",
+      "key": "initial-226",
+      "id": "gen-1796629431-s1DXs0yprB7LvBE6Ti32",
+      "seconds": 28.58594707911834
+    },
+    {
+      "request": "f8623117239f30a46b513cbb43d87811d51b1e453078405f40f0624e9e7b46f7",
+      "stage": "automatic",
+      "key": "stale-226-native-turn-1",
+      "id": "gen-1796629492-6ZTmegzg4wAVjZ7Ys1ue",
+      "seconds": 14.958524084184319
+    },
+    {
+      "request": "47261a936dba28b2923c37bcb9aa128d4a54b8f72966d729a03cf89e0205a639",
+      "stage": "automatic",
+      "key": "stale-226-native-turn-2",
+      "id": "gen-1796629515-TzKgPCt3ATY0GF9RiM2v",
+      "seconds": 27.853007005061954
+    },
+    {
+      "request": "f0403d546f14883c3e484ce19450782b0707b8420f0abbc724e214655af76c1d",
+      "stage": "automatic",
+      "key": "stale-226-native-turn-3",
+      "id": "gen-1796629550-iyEsmm6hM7r1IGshPwgu",
+      "seconds": 39.9250799829606
+    },
+    {
+      "request": "134b3e08ff41e67fe216c49aa067b6f000c59a279a38871558051a252beb75dd",
+      "stage": "automatic",
+      "key": "stale-226-native-turn-4",
+      "id": "gen-1796629597-fu57eNHiNpvPMg3ie0D0",
+      "seconds": 3.6624016079586
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "da849502fb28ff4cac5ebb27c7631b08b212dc53289e0bd6aa4f9cc8ddd7831f"
+}

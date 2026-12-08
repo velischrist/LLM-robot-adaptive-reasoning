@@ -1,0 +1,23 @@
+{
+  "key": "initial-202",
+  "sha256": "d31fb07a632ebc0446533034a77cb56278ef6ef9f96fe2729a4ecd829edf7d70",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 22.348582650069147,
+  "reply": {
+    "id": "gen-1796609631-nMTihOc7KaX4huWs2YyP",
+    "object": "chat.completion",
+    "created": 1796609631,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```python\nimport numpy as np\n\n# Ensure gripper is open before grasping\nopen_gripper()\n\n# Sample grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get poses and bounding box extents for both cubes\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate the target center position for the red cube (on top of the green cube)\ntarget_red_center = green_pos.copy()\ntarget_red_center[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.005  # Add a small 5mm clearance\n\n# The place position for the end-effector should account for the offset between the grasp pose and the red cube's center\nplace_pos = target_red_center + (grasp_pos - red_pos)\n\n# Move to the place position\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

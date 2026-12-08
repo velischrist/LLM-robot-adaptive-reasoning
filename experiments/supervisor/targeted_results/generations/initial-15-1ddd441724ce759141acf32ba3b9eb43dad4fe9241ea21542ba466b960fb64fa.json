@@ -1,0 +1,23 @@
+{
+  "key": "initial-15",
+  "sha256": "1ddd441724ce759141acf32ba3b9eb43dad4fe9241ea21542ba466b960fb64fa",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 46.215451976051554,
+  "reply": {
+    "id": "gen-1796519877-vmwxcQOKsqCzN5ZNZKxH",
+    "object": "chat.completion",
+    "created": 1796519877,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "import numpy as np\n\n# Unstack the green cube from the red cube\ngrasp_pos_green, grasp_quat_green = sample_grasp_pose(\"green cube\")\ngoto_pose(grasp_pos_green, grasp_quat_green, z_approach=0.15)\nclose_gripper()\n\n# Get poses to determine where to place the green cube on the table\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Place the green cube on the table next to the red cube\nplace_pos_green = red_pos.copy()\nplace_pos_green[1] -= 0.15  # Move 15cm to the side\nplace_pos_green[2] = red_pos[2]  # Place at table level\n\ngoto_pose(place_pos_green, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.15)\nopen_gripper()\n\n# Move home to avoid any sweeping collisions\nhome_pose()\n\n# Now the red cube is free, grasp it\ngrasp_pos_red, grasp_quat_red = sample_grasp_pose(\"red cube\")\ngoto_pose(grasp_pos_red, grasp_quat_red, z_approach=0.15)\nclose_gripper()\n\n# Get the updated pose of the green cube\ngreen_new_pos, _, green_new_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Place the red cube on top of the green cube\nplace_pos_red = green_new_pos.copy()\n# Calculate proper z height for stacking\nplace_pos_red[2] += (green_new_extent[2] / 2.0 + red_extent[2] / 2.0)\n\ngoto_pose(place_pos_red, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.15)\nopen_gripper()\n\n# Return home\nhome_pose()"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

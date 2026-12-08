@@ -24,6 +24,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 
@@ -38,6 +39,7 @@ class DisturbedCubeStack(FrankaRobosuiteCubesLowLevel):
         disturbance_time_s: float = 3.0,
         displacement_m: float = 0.06,
         disturbance_seed: int = 0,
+        experiment_log_dir: str | Path | None = None,
         **kwargs,
     ):
         if not math.isfinite(disturbance_time_s) or disturbance_time_s <= 0:
@@ -47,6 +49,10 @@ class DisturbedCubeStack(FrankaRobosuiteCubesLowLevel):
         self.disturbance_time_s = disturbance_time_s
         self.displacement_m = displacement_m
         self.disturbance_seed = disturbance_seed
+        self.experiment_log_dir = (
+            Path(experiment_log_dir) if experiment_log_dir is not None
+            else Path(__file__).with_name("outputs") / "events"
+        )
         self._disturbance_pending = False
         self.disturbance_events = []
         super().__init__(**kwargs)
@@ -64,13 +70,15 @@ class DisturbedCubeStack(FrankaRobosuiteCubesLowLevel):
         )
         self.disturbance_events = []
         self._disturbance_pending = True
+        self._reset_seed = seed
+        self.experiment_log_path = self.experiment_log_dir / f"shift-{seed}-{uuid4().hex}.json"
         info["disturbance"] = {
             "cube": "cubeB",
             "scheduled_time_s": self.disturbance_time_s,
             "displacement_m": self.displacement_m,
             "disturbance_seed": self.disturbance_seed,
             "reset_seed": seed,
-            "requested_delta_xy_m": self._displacement_xy.tolist(),
+            "experiment_log": str(self.experiment_log_path),
             "timing": "simulation time since reset settling; paused during inference",
         }
         return obs, info
@@ -122,8 +130,18 @@ class DisturbedCubeStack(FrankaRobosuiteCubesLowLevel):
         })
 
     def _log_event(self, event):
+        # Native CaP-X forwards the block's stdout and stderr to the model.
+        # Write evaluator telemetry directly to its per-episode file.
+        self.experiment_log_dir.mkdir(parents=True, exist_ok=True)
+        tmp = self.experiment_log_path.with_suffix(".tmp")
+        record = {
+            "reset_seed": self._reset_seed,
+            "disturbance_seed": self.disturbance_seed,
+            "cube_disturbance": event,
+        }
+        tmp.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
+        tmp.replace(self.experiment_log_path)
         self.disturbance_events.append(event)
-        print(json.dumps({"cube_disturbance": event}), flush=True)
 
 
 def main():

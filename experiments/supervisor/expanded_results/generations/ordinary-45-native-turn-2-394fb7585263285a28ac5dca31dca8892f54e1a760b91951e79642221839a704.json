@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-45-native-turn-2",
+  "sha256": "394fb7585263285a28ac5dca31dca8892f54e1a760b91951e79642221839a704",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 19.0653800140135,
+  "reply": {
+    "id": "gen-1796624184-7w8QfJSD6lxHIM103Eiy",
+    "object": "chat.completion",
+    "created": 1796624184,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open\nopen_gripper()\n\n# Grasp the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get poses and extents for both cubes\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate precise placement position\nplace_pos = green_pos.copy()\n# green_pos[2] is the center of the green cube. \n# We add half of green's height and half of red's height to stack them perfectly, plus a tiny offset.\nplace_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n\n# Place the red cube\ngoto_pose(place_pos, red_quat, z_approach=0.1)\nopen_gripper()\n\n# Return to home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

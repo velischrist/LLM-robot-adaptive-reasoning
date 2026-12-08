@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-45-native-turn-3",
+  "sha256": "e2750a3d3c76960db82e7764033de11e86163f0e7bffb80c45c1ace774a1ed7c",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 70.04312192089856,
+  "reply": {
+    "id": "gen-1796624211-kGGviryaf0fBvm5ttoYj",
+    "object": "chat.completion",
+    "created": 1796624211,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Make sure gripper is open initially\nopen_gripper()\n\n# 1. Grasp the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube safely\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n\n# 2. Get poses for placement\ngreen_obj_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# 3. Calculate place position\n# Estimate the table surface Z level using the green cube\ntable_z = green_obj_pos[2] - (green_bbox[2] / 2.0)\n\n# How high the robot grasped the red cube relative to the table\ngrasp_height_above_table = red_grasp_pos[2] - table_z\n\n# Top surface of the green cube\ntop_of_green_cube = green_obj_pos[2] + (green_bbox[2] / 2.0)\n\n# Place position: top of green cube + the relative grasp offset + 10mm drop clearance\ntarget_place_z = top_of_green_cube + grasp_height_above_table + 0.01\n\nplace_pos = green_obj_pos.copy()\nplace_pos[2] = target_place_z\n\n# 4. Place the red cube\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Lift gripper safely after placing\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\n\n# Return home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

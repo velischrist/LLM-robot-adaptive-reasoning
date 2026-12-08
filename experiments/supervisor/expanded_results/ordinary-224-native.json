@@ -1,0 +1,43 @@
+{
+  "case": "ordinary",
+  "seed": 224,
+  "arm": "native",
+  "start": "a18f5d231f92adc14e49bc4e829beb509970c48730b1f308bbf477eb5de5fe5e",
+  "status": "finish",
+  "success": true,
+  "total_s": 101.71592308301479,
+  "measured_s": 101.71592308301479,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper before picking\nopen_gripper()\n\n# Sample grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and pick it up\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and bounding box of the green cube\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the place position on top of the green cube\nplace_pos = green_pos.copy()\nplace_pos[2] += green_bbox[2] + 0.01 # Add the height of the green cube and a small margin\n\n# Go to the place position, approaching from above\ngoto_pose(place_pos, red_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+  "initial_id": "gen-1796628993-4exKLh92yUxnWOzQN07N",
+  "turns": [
+    {
+      "request": "08e97a0a6e08ffacde213fcb745bbef49d8ba7c32e965a038a975aaf2df6ae86",
+      "stage": "initial",
+      "key": "initial-224",
+      "id": "gen-1796628993-4exKLh92yUxnWOzQN07N",
+      "seconds": 24.899134032893926
+    },
+    {
+      "request": "6d05922526eaea5304c39ea2508bf987ce09346a1d4e4f3f42d7dfea6cc18361",
+      "stage": "automatic",
+      "key": "ordinary-224-native-turn-1",
+      "id": "gen-1796629024-ymBrFYkKCCkSdox9nSnD",
+      "seconds": 58.464908864116296
+    },
+    {
+      "request": "361ab129f0df1490a3a9cff5cf6fe06a5af91b8f1f397eb93d5a447023d2e139",
+      "stage": "automatic",
+      "key": "ordinary-224-native-turn-2",
+      "id": "gen-1796629091-0HCASRJ9g2AbaLzmegpN",
+      "seconds": 3.8581065270118415
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "0fddfdb24986f34bc21099efb274ed9edadff094ba9d44f75d14e74959633f7b"
+}

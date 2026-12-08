@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 225,
+  "arm": "native",
+  "start": "ea37a3ae007a4d8cc1721a84561833f0f76fcceff1f92d8b31123401f8387389",
+  "status": "finish",
+  "success": true,
+  "total_s": 35.14994734572247,
+  "measured_s": 10.4350589918904,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 24.714888353832066
+  },
+  "initial_program": "import numpy as np\n\n# Ensure gripper is open before grasping\nopen_gripper()\n\n# Sample grasp pose for the red cube\nred_cube_pos, red_cube_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(red_cube_pos, red_cube_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube safely\nlift_pos = red_cube_pos + np.array([0.0, 0.0, 0.15])\ngoto_pose(lift_pos, red_cube_quat)\n\n# Get the pose and dimensions of the green cube and red cube\ngreen_cube_pos, _, green_cube_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_cube_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate the target placement position\nplace_pos = green_cube_pos.copy()\n# The destination Z should be the top of the green cube plus half the red cube's height\n# Adding a small 5mm offset to avoid hard collision before releasing\nplace_pos[2] += (green_cube_ext[2] / 2.0 + red_cube_ext[2] / 2.0 + 0.005)\n\n# Approach and place the red cube on top of the green cube\ngoto_pose(place_pos, red_cube_quat, z_approach=0.1)\nopen_gripper()\n\n# Move the arm up slightly to clear the object\nretreat_pos = place_pos + np.array([0.0, 0.0, 0.15])\ngoto_pose(retreat_pos, red_cube_quat)\n\n# Return the robot to its safe home pose\nhome_pose()",
+  "initial_id": "gen-1796629351-WtjGm0jCC2rb0edYJ9ot",
+  "turns": [
+    {
+      "request": "487321163746dc4ae44ceabe2032706f058af9d2e155f6f9df37c7f44829c3d3",
+      "stage": "initial",
+      "key": "initial-225",
+      "id": "gen-1796629351-WtjGm0jCC2rb0edYJ9ot",
+      "seconds": 24.722489424981177
+    },
+    {
+      "request": "5fc2aa2e0020f2527bdba8e97383c2a06dd33fd5568246b60a396bbb888575ae",
+      "stage": "automatic",
+      "key": "ordinary-225-native-turn-1",
+      "id": "gen-1796629413-dCovQnqA8e66sV5GRzmM",
+      "seconds": 3.008380309212953
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "eee788f3c5f45f5cf062731d06829b11eaaebd0a9af603a138f2f29ea33fca91"
+}

@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "b875797d3537ab100f3bb2d18c40ad223640a81579a82e3028679100de08fda5",
+  "effort": "low",
+  "program": "import numpy as np\n\n# Get poses\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Grasp the red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift safely\nlift_pos = grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, grasp_quat)\n\n# Stacking pose over green cube\nplace_z = green_pos[2] + green_extent[2] / 2 + red_extent[2] / 2\nplace_pos = green_pos.copy()\nplace_pos[2] = place_z\n\n# Place\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Retreat\nretreat_pos = place_pos.copy()\nretreat_pos[2] += 0.1\ngoto_pose(retreat_pos, grasp_quat)\n\n# Home\nhome_pose()",
+  "response_id": "gen-1796437850-b9cixxAGpbirJ77gxaZw",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 6.769144733902067
+}

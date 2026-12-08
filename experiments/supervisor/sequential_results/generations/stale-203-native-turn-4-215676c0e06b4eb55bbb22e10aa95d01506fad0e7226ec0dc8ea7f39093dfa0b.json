@@ -1,0 +1,23 @@
+{
+  "key": "stale-203-native-turn-4",
+  "sha256": "215676c0e06b4eb55bbb22e10aa95d01506fad0e7226ec0dc8ea7f39093dfa0b",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 18.502661352977157,
+  "reply": {
+    "id": "gen-1796610225-2AxLSszHLj4QRAEeHfgS",
+    "object": "chat.completion",
+    "created": 1796610225,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper before starting\nopen_gripper()\n\n# Get poses and extents for both cubes\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube safely\ngoto_pose(grasp_pos + np.array([0, 0, 0.15]), grasp_quat)\n\n# Calculate placement pose\noffset = grasp_pos - red_pos\ntarget_tcp = green_pos + np.array([0, 0, green_ext[2] / 2 + red_ext[2] / 2 + 0.02]) + offset\n\n# Move above the green cube and lower to place\ngoto_pose(target_tcp + np.array([0, 0, 0.15]), grasp_quat)\ngoto_pose(target_tcp, grasp_quat)\n\n# Release the red cube\nopen_gripper()\n\n# Retreat upwards and go to home pose\ngoto_pose(target_tcp + np.array([0, 0, 0.15]), grasp_quat)\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

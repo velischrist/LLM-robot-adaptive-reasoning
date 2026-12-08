@@ -1,0 +1,23 @@
+{
+  "key": "stale-32-continue-d3-replan-turn-0",
+  "sha256": "f50628e189af45ab5103a4a622ba99d5309d9e7a29c067f39343b9c4ea6c96a1",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 36.533764828927815,
+  "reply": {
+    "id": "gen-1796594192-58q8sivddXjzAq9jaYeU",
+    "object": "chat.completion",
+    "created": 1796594192,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Use the initial values from the previous execution's stdout\nred_pos = np.array([0.6306793, 0.07551646, -0.0914713])\nred_extent = np.array([0.06032129, 0.04686098, 0.02984158])\ngrasp_pos = np.array([0.62205447, 0.08809325, -0.10811311])\ngrasp_quat = np.array([-0.13281199, 0.20974256, 0.96841079, 0.02344278])\n\n# Get the current pose of the green cube\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the target position for the red cube (on top of the green cube)\ntarget_red_pos = np.copy(green_pos)\ntarget_red_pos[2] += (green_extent[2] / 2.0 + red_extent[2] / 2.0 + 0.005) # 5mm drop offset\n\n# Calculate the required translation and apply it to the grasp pose\ntranslation = target_red_pos - red_pos\ntarget_tcp_pos = grasp_pos + translation\n\n# Move to the target place pose with a z-approach\ngoto_pose(target_tcp_pos, grasp_quat, z_approach=0.1)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "stale-801-grasp-recheck-turn-2",
+  "sha256": "63c049fefc10df7e2681476d98dbf47bfc118d442934f0181c144537227a71a6",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 14.375966493040323,
+  "reply": {
+    "id": "gen-1796685197-r8vqh7pfz068OR9UMYmW",
+    "object": "chat.completion",
+    "created": 1796685197,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get object poses and bounding boxes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Open gripper and approach red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\n\n# Close gripper to grasp the red cube\nclose_gripper()\n\n# Lift the red cube to avoid collisions\nlift_pos = grasp_pos + np.array([0.0, 0.0, 0.15])\ngoto_pose(lift_pos, grasp_quat)\n\n# Calculate the TCP position for placement\n# Target position for the red cube is directly above the green cube\ntarget_red_pos = np.copy(green_pos)\ntarget_red_pos[2] += (green_bbox[2] / 2.0 + red_bbox[2] / 2.0)\n\n# The offset between TCP and red cube center remains constant\ntcp_offset = grasp_pos - red_pos\ntarget_tcp = target_red_pos + tcp_offset\n\n# Place the red cube on top of the green cube\ngoto_pose(target_tcp, grasp_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Lift the gripper up slightly to safely move away\npost_release_pos = target_tcp + np.array([0.0, 0.0, 0.15])\ngoto_pose(post_release_pos, grasp_quat)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

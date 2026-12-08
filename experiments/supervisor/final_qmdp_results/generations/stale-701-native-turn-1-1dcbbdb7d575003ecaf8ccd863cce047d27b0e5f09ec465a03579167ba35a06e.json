@@ -1,0 +1,23 @@
+{
+  "key": "stale-701-native-turn-1",
+  "sha256": "1dcbbdb7d575003ecaf8ccd863cce047d27b0e5f09ec465a03579167ba35a06e",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 45.419263812946156,
+  "reply": {
+    "id": "gen-1796675059-dsLrCPzhWRPTdFsooLsT",
+    "object": "chat.completion",
+    "created": 1796675059,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get the pose and extent of the red cube\nred_pos, _, red_extent = get_object_pose('red cube', return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\n\n# Move to the red cube and grasp it\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and extent of the green cube\ngreen_pos, _, green_extent = get_object_pose('green cube', return_bbox_extent=True)\n\n# Calculate the distance from the grasp TCP to the bottom of the red cube\ntcp_to_obj_bottom = red_grasp_pos[2] - (red_pos[2] - red_extent[2] / 2.0)\n\n# Calculate the place position on top of the green cube\nplace_pos = green_pos.copy()\n# Set the Z position so the bottom of the red cube is just 5mm above the green cube\nplace_pos[2] = green_pos[2] + (green_extent[2] / 2.0) + tcp_to_obj_bottom + 0.005\n\n# Use the same orientation as the grasp to avoid rotating the object unnecessarily\nplace_quat = red_grasp_quat.copy()\n\n# Move to the place position\ngoto_pose(place_pos, place_quat, z_approach=0.15)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

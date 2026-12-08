@@ -1,0 +1,23 @@
+{
+  "key": "stale-702-old_target-turn-5",
+  "sha256": "953d6c1ec75ff416610164277bdbbc170b96ede7955fb942ebbdd880c0441f11",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 21.956265656044707,
+  "reply": {
+    "id": "gen-1796675636-VrMl60WE3MXB1OZugS9l",
+    "object": "chat.completion",
+    "created": 1796675636,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get object poses\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Pick red cube\nopen_gripper()\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube straight up to avoid collisions\ngoto_pose(grasp_pos + np.array([0, 0, 0.15]), grasp_quat)\n\n# Calculate place position\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n\n# Calculate corresponding gripper position\ntarget_gripper_pos = grasp_pos + (target_red_pos - red_pos)\n\n# Place red cube\ngoto_pose(target_gripper_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Move up after placement\ngoto_pose(target_gripper_pos + np.array([0, 0, 0.15]), grasp_quat)\n\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

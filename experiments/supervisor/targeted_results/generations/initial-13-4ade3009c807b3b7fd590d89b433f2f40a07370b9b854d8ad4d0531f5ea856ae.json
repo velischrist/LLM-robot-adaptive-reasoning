@@ -1,0 +1,23 @@
+{
+  "key": "initial-13",
+  "sha256": "4ade3009c807b3b7fd590d89b433f2f40a07370b9b854d8ad4d0531f5ea856ae",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 53.580298078013584,
+  "reply": {
+    "id": "gen-1796519283-Za1qz3PRBWjjsAyvr5jr",
+    "object": "chat.completion",
+    "created": 1796519283,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "import numpy as np\n\n# Get initial poses to determine the stacking height\ngreen_pos, _, _ = get_object_pose(\"green cube\")\nred_pos, _, _ = get_object_pose(\"red cube\")\nstack_height = green_pos[2] - red_pos[2]\n\n# 1. Unstack the green cube\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\n\nopen_gripper()\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the green cube\ngoto_pose(green_grasp_pos + np.array([0.0, 0.0, 0.15]), green_grasp_quat)\n\n# Calculate place position for the green cube on the table\ngreen_place_pos = green_pos.copy()\ngreen_place_pos[1] -= 0.15  # Move it to the side\ngreen_place_pos[2] = red_pos[2]  # Set to table height\n\n# Apply grasp offset to the new place position\ngreen_grasp_offset = green_grasp_pos - green_pos\ngreen_place_grasp_pos = green_place_pos + green_grasp_offset\n\n# Place the green cube\ngoto_pose(green_place_grasp_pos, green_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Lift the gripper\ngoto_pose(green_place_grasp_pos + np.array([0.0, 0.0, 0.15]), green_grasp_quat)\n\n# 2. Pick up the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\n\n# 3. Place the red cube on top of the green cube\nred_place_pos = green_place_pos.copy()\nred_place_pos[2] += stack_height\n\n# Compute place grasp position for the red cube\nred_current_pos, _, _ = get_object_pose(\"red cube\")\nred_grasp_offset = red_grasp_pos - red_current_pos\nred_place_grasp_pos = red_place_pos + red_grasp_offset\n\n# Place the red cube\ngoto_pose(red_place_grasp_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Return to safe home pose\nhome_pose()"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

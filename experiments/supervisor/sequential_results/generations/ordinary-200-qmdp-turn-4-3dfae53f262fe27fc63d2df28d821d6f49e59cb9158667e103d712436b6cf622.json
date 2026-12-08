@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-200-qmdp-turn-4",
+  "sha256": "3dfae53f262fe27fc63d2df28d821d6f49e59cb9158667e103d712436b6cf622",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 60.47649131785147,
+  "reply": {
+    "id": "gen-1796606790-qWZQlWCLbPSijaxYsAt9",
+    "object": "chat.completion",
+    "created": 1796606790,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get the pose and bounding box extent of the green cube\ngreen_pos, _, green_extent = get_object_pose('green cube', return_bbox_extent=True)\n\n# Calculate the placement position. \n# We place the red cube on top of the green cube.\nplace_pos = green_pos.copy()\nplace_pos[2] += green_extent[2] + 0.005 # Adding green_extent[2] places the TCP properly above the green cube\n\n# Get the grasp pose for the red cube to keep its current orientation\n# This prevents the arm from making unsafe large rotations that caused the previous interruption\n_, place_quat = sample_grasp_pose('red cube')\n\n# Move to the placement position with an approach from above to avoid collisions\ngoto_pose(place_pos, place_quat, z_approach=0.05)\n\n# Open the gripper to safely drop the red cube on top of the green cube\nopen_gripper()\n\n# Move to the home pose to complete the task\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

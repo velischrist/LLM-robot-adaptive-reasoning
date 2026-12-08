@@ -1,0 +1,23 @@
+{
+  "key": "stale-229-native-turn-1",
+  "sha256": "a84bbcf57675c2c58f8cd175f5856777805ea8a093b803ecac300acbcf6bc22e",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 21.946409032912925,
+  "reply": {
+    "id": "gen-1796630340-EMycLncVq3NH3EIBHlwP",
+    "object": "chat.completion",
+    "created": 1796630340,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Sample a grasp pose for the red cube\nred_cube_pos, red_cube_quat = sample_grasp_pose(\"red cube\")\n\n# Make sure the gripper is open\nopen_gripper()\n\n# Approach and grasp the red cube\ngoto_pose(red_cube_pos, red_cube_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and extent of the green cube\ngreen_cube_pos, _, green_cube_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Get the extent of the red cube to calculate the correct placement height\n_, _, red_cube_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate placement position: center of green cube in X and Y, \n# and stacked on top in Z (with a tiny clearance to drop it)\nplace_pos = np.copy(green_cube_pos)\nplace_pos[2] = green_cube_pos[2] + (green_cube_ext[2] / 2.0) + (red_cube_ext[2] / 2.0) + 0.01\n\n# Move to the placement position with a top-down orientation and approach\ngoto_pose(place_pos, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Move to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

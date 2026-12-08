@@ -1,0 +1,23 @@
+{
+  "key": "initial-233",
+  "sha256": "5bba17d7f1387d5ae4567b6940c0a715745586f2786d7ab3ad8c5414cda36a41",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 41.54183425102383,
+  "reply": {
+    "id": "gen-1796631513-g8eLQoJOl80Uvt2oOJjB",
+    "object": "chat.completion",
+    "created": 1796631513,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "import numpy as np\n\n# Open the gripper before starting\nopen_gripper()\n\n# Get initial poses and bounding box extents for both cubes\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the desired position of the red cube's center when placed on the green cube\ndesired_obj_pos = green_pos.copy()\n# Stack the red cube exactly on top of the green cube based on their extents\ndesired_obj_pos[2] += (green_extent[2] / 2.0 + red_extent[2] / 2.0)\n\n# Calculate the offset between the gripper's grasp pose and the red cube's center\ngrasp_offset = grasp_pos - red_pos\n\n# Calculate the corresponding placement position for the gripper\nplace_pos = desired_obj_pos + grasp_offset\n\n# Move to the placement position and release the cube\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1624 @@
+{
+  "split": "train",
+  "case": "ordinary",
+  "seed": 8,
+  "policy": "continue",
+  "fork": [
+    3,
+    "continue"
+  ],
+  "after_fork": null,
+  "prompt_version": 2,
+  "start": "0ffe912411484ad2c6a6167bab2bef45fc969bce684dcf372876666218dfbd48",
+  "trace": {
+    "status": "planner_finished",
+    "success": true,
+    "predecision_ns": 1755954818,
+    "plans": [
+      {
+        "stage": "initial_plan",
+        "source": "gen-1796510666-2weRjY85uwTQq8rPvGHl",
+        "program": "import numpy as np\n\n# Open gripper to start\nopen_gripper()\n\n# Get poses and bounding box extents for both cubes\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the grasp pose with a z-approach for safety, then close the gripper\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# We want to place the red cube on top of the green cube.\n# The target position of the red cube's center is the green cube's center, \n# but shifted up by half the height of both cubes.\ntarget_red_pos = np.copy(green_pos)\ntarget_red_pos[2] += (green_extent[2] / 2.0 + red_extent[2] / 2.0 + 0.005) # 5mm drop offset for safety\n\n# The TCP position needs to be shifted by the same translation as the red cube\ntranslation = target_red_pos - red_pos\ntarget_tcp_pos = grasp_pos + translation\n\n# Move to the target place pose\ngoto_pose(target_tcp_pos, grasp_quat, z_approach=0.1)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+        "cached_generation_s": 0.0
+      },
+      {
+        "stage": "automatic_replan",
+        "source": "capx:finish",
+        "program": null,
+        "cached_generation_s": 0.0,
+        "exit_reason": "program ended"
+      }
+    ],
+    "decisions": [
+      {
+        "start_ns": 1755954818,
+        "observation": {
+          "pending": {
+            "tool": "open_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.5172364219366681,
+                -0.09416080628109864,
+                -0.10016438783046337
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.45255001430252956,
+                -0.06985130619096888,
+                -0.09419285520055651
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.4477947235648036,
+              -0.026665901505060007,
+              0.08582413300893921
+            ],
+            "wxyz": [
+              -0.0326102794335929,
+              0.7070671706348705,
+              -0.7047733553967339,
+              0.04782366996049494
+            ],
+            "opening": 0.20967554832981497
+          },
+          "previous_call": {
+            "tool": null,
+            "present": false,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "previous_call_returned": null,
+          "previous_choice": null,
+          "delta": {
+            "red": null,
+            "green": null,
+            "gripper": null,
+            "opening": null
+          },
+          "delta_valid": {
+            "red": false,
+            "green": false,
+            "gripper": false,
+            "opening": false
+          }
+        },
+        "choice": "continue",
+        "program_exit": null,
+        "dt_ns": 323144401,
+        "motions": [
+          {
+            "tool": "open_gripper",
+            "outcome": "returned"
+          }
+        ],
+        "next_observation_index": 1,
+        "outcome": "next_decision",
+        "terminal_success": null
+      },
+      {
+        "start_ns": 2079099219,
+        "observation": {
+          "pending": {
+            "tool": "goto_pose",
+            "present": true,
+            "pose_args_valid": true,
+            "xyz": [
+              0.5023209453763575,
+              -0.08963743282084326,
+              -0.10542299824560253
+            ],
+            "wxyz": [
+              0.03256777894256584,
+              0.699390632569463,
+              -0.7073235336939321,
+              0.09739411085862099
+            ],
+            "z_approach": 0.1
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.5171651430006075,
+                -0.09415936075637793,
+                -0.09940075670853757
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.4524475809473119,
+                -0.0696946536770795,
+                -0.09350926971902351
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.45806220303165657,
+              -0.027203771270029892,
+              0.09853498025083518
+            ],
+            "wxyz": [
+              -0.042109449641703794,
+              0.706320626591657,
+              -0.7042272090548408,
+              0.058326706823461784
+            ],
+            "opening": 0.9880568411298144
+          },
+          "previous_call": {
+            "tool": "open_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              -7.127893606062585e-05,
+              1.4455247207140198e-06,
+              0.0007636311219258035
+            ],
+            "green": [
+              -0.00010243335521764596,
+              0.00015665251388938262,
+              0.0006835854815329945
+            ],
+            "gripper": [
+              0.010267479466852969,
+              -0.0005378697649698859,
+              0.012710847241895973
+            ],
+            "opening": 0.7783812927999995
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "choice": "continue",
+        "program_exit": null,
+        "dt_ns": 1574972241,
+        "motions": [
+          {
+            "tool": "goto_pose",
+            "outcome": "returned"
+          }
+        ],
+        "next_observation_index": 2,
+        "outcome": "next_decision",
+        "terminal_success": null
+      },
+      {
+        "start_ns": 3654071460,
+        "observation": {
+          "pending": {
+            "tool": "close_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.5284599554620741,
+                -0.11222397324517529,
+                -0.10087710197914689
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.46555074629313564,
+                -0.058326483213001885,
+                -0.08934506660596085
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.5088776352413678,
+              -0.09107099628563692,
+              -0.09923869565347354
+            ],
+            "wxyz": [
+              0.09784053052718454,
+              0.9933065143933256,
+              -0.004872045247662325,
+              0.0612018155371602
+            ],
+            "opening": 0.10912956434234448
+          },
+          "previous_call": {
+            "tool": "goto_pose",
+            "present": true,
+            "pose_args_valid": true,
+            "xyz": [
+              0.5023209453763575,
+              -0.08963743282084326,
+              -0.10542299824560253
+            ],
+            "wxyz": [
+              0.03256777894256584,
+              0.699390632569463,
+              -0.7073235336939321,
+              0.09739411085862099
+            ],
+            "z_approach": 0.1
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              0.011294812461466686,
+              -0.018064612488797357,
+              -0.0014763452706093166
+            ],
+            "green": [
+              0.01310316534582373,
+              0.011368170464077614,
+              0.004164203113062662
+            ],
+            "gripper": [
+              0.05081543220971119,
+              -0.06386722501560703,
+              -0.19777367590430872
+            ],
+            "opening": -0.87892727678747
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "choice": "continue",
+        "program_exit": null,
+        "dt_ns": 290541955,
+        "motions": [
+          {
+            "tool": "close_gripper",
+            "outcome": "returned"
+          }
+        ],
+        "next_observation_index": 3,
+        "outcome": "next_decision",
+        "terminal_success": null
+      },
+      {
+        "start_ns": 3944613415,
+        "observation": {
+          "pending": {
+            "tool": "goto_pose",
+            "present": true,
+            "pose_args_valid": true,
+            "xyz": [
+              0.4343480243474245,
+              -0.07210702785533592,
+              -0.04759347235447358
+            ],
+            "wxyz": [
+              0.03256777894256584,
+              0.699390632569463,
+              -0.7073235336939321,
+              0.09739411085862099
+            ],
+            "z_approach": 0.1
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.5284256942317631,
+                -0.10957931754826229,
+                -0.10103083883455169
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.46651124237980013,
+                -0.05860764382771204,
+                -0.09004300665922954
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.505815706677942,
+              -0.08925921891407221,
+              -0.10185928444371772
+            ],
+            "wxyz": [
+              0.0932882961014559,
+              0.9942994233388079,
+              -0.005779805128164678,
+              0.051308326919533374
+            ],
+            "opening": -0.0020718047812285536
+          },
+          "previous_call": {
+            "tool": "close_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              -3.42612303110279e-05,
+              0.0026446556969129953,
+              -0.00015373685540480408
+            ],
+            "green": [
+              0.0009604960866644863,
+              -0.00028116061471015336,
+              -0.0006979400532686891
+            ],
+            "gripper": [
+              -0.0030619285634257976,
+              0.00181177737156471,
+              -0.0026205887902441827
+            ],
+            "opening": -0.11120136912357304
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "choice": "continue",
+        "program_exit": null,
+        "dt_ns": 405872804,
+        "motions": [
+          {
+            "tool": "goto_pose",
+            "outcome": "returned"
+          }
+        ],
+        "next_observation_index": 4,
+        "outcome": "next_decision",
+        "terminal_success": null
+      },
+      {
+        "start_ns": 4350486219,
+        "observation": {
+          "pending": {
+            "tool": "open_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.4384273407081276,
+                -0.0813391904505342,
+                -0.045522831051398205
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.4509071275524762,
+                -0.08256447047718446,
+                -0.0947267918320027
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.4337213753207034,
+              -0.07039258714945171,
+              -0.045328918671650786
+            ],
+            "wxyz": [
+              0.09357298579659845,
+              0.994547228514638,
+              -0.0046542449106819475,
+              0.04580659982221567
+            ],
+            "opening": 0.47368202920595015
+          },
+          "previous_call": {
+            "tool": "goto_pose",
+            "present": true,
+            "pose_args_valid": true,
+            "xyz": [
+              0.4343480243474245,
+              -0.07210702785533592,
+              -0.04759347235447358
+            ],
+            "wxyz": [
+              0.03256777894256584,
+              0.699390632569463,
+              -0.7073235336939321,
+              0.09739411085862099
+            ],
+            "z_approach": 0.1
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              -0.0899983535236355,
+              0.028240127097728093,
+              0.055508007783153485
+            ],
+            "green": [
+              -0.015604114827323934,
+              -0.02395682664947242,
+              -0.004683785172773153
+            ],
+            "gripper": [
+              -0.07209433135723858,
+              0.0188666317646205,
+              0.05653036577206694
+            ],
+            "opening": 0.4757538339871787
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "choice": "continue",
+        "program_exit": null,
+        "dt_ns": 255313005,
+        "motions": [
+          {
+            "tool": "open_gripper",
+            "outcome": "returned"
+          }
+        ],
+        "next_observation_index": 5,
+        "outcome": "next_decision",
+        "terminal_success": null
+      },
+      {
+        "start_ns": 4605799224,
+        "observation": {
+          "pending": {
+            "tool": "home_pose",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.4374593872623601,
+                -0.09118077942181477,
+                -0.0504338767139875
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.4501674038326774,
+                -0.08276588109880006,
+                -0.09495958970519362
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.433386428724712,
+              -0.07019319223011605,
+              -0.04730533093993694
+            ],
+            "wxyz": [
+              0.0919217852670075,
+              0.9946985594311772,
+              -0.005350593625702725,
+              0.045787906773715185
+            ],
+            "opening": 0.9870126740414064
+          },
+          "previous_call": {
+            "tool": "open_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              -0.0009679534457674999,
+              -0.009841588971280568,
+              -0.004911045662589292
+            ],
+            "green": [
+              -0.0007397237197988016,
+              -0.0002014106216156053,
+              -0.00023279787319092915
+            ],
+            "gripper": [
+              -0.00033494659599137,
+              0.00019939491933565479,
+              -0.001976412268286154
+            ],
+            "opening": 0.5133306448354562
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "choice": "continue",
+        "program_exit": null,
+        "dt_ns": 6364465497,
+        "motions": [
+          {
+            "tool": "home_pose",
+            "outcome": "returned"
+          }
+        ],
+        "next_observation_index": null,
+        "outcome": "planner_finished",
+        "terminal_success": true
+      }
+    ],
+    "timing": {
+      "total_ns": 10970264721,
+      "replay_wall_ns": 10970264721,
+      "cached_generation_ns": 0,
+      "by_category_ns": {
+        "runner": 1708909701,
+        "initial_observation": 3865609,
+        "initial_plan": 7065,
+        "decision_observation": 97221926,
+        "supervisor": 39101365,
+        "robot": 2996541247,
+        "program_perception": 38000013,
+        "automatic_replan": 6086617795
+      },
+      "events": [
+        {
+          "start_ns": 0,
+          "end_ns": 2027,
+          "category": "runner"
+        },
+        {
+          "category": "initial_observation",
+          "detail": "RGB-D and gripper",
+          "start_ns": 2027,
+          "end_ns": 3867636
+        },
+        {
+          "start_ns": 3867636,
+          "end_ns": 3872744,
+          "category": "runner"
+        },
+        {
+          "category": "initial_plan",
+          "detail": "obtain Python",
+          "start_ns": 3872744,
+          "end_ns": 3879809
+        },
+        {
+          "start_ns": 3879809,
+          "end_ns": 1707159748,
+          "category": "runner"
+        },
+        {
+          "category": "decision_observation",
+          "detail": "RGB-D, gripper and history",
+          "start_ns": 1707159748,
+          "end_ns": 1755949906
+        },
+        {
+          "start_ns": 1755949906,
+          "end_ns": 1755956982,
+          "category": "runner"
+        },
+        {
+          "category": "supervisor",
+          "detail": "select action",
+          "start_ns": 1755956982,
+          "end_ns": 1764393734
+        },
+        {
+          "start_ns": 1764393734,
+          "end_ns": 1764432156,
+          "category": "runner"
+        },
+        {
+          "category": "robot",
+          "detail": "open_gripper",
+          "start_ns": 1764432156,
+          "end_ns": 2030779482
+        },
+        {
+          "start_ns": 2030779482,
+          "end_ns": 2031298639,
+          "category": "runner"
+        },
+        {
+          "category": "program_perception",
+          "detail": "get_object_pose",
+          "start_ns": 2031298639,
+          "end_ns": 2043712606
+        },
+        {
+          "start_ns": 2043712606,
+          "end_ns": 2044127932,
+          "category": "runner"
+        },
+        {
+          "category": "program_perception",
+          "detail": "get_object_pose",
+          "start_ns": 2044127932,
+          "end_ns": 2059059473
+        },
+        {
+          "start_ns": 2059059473,
+          "end_ns": 2059444697,
+          "category": "runner"
+        },
+        {
+          "category": "program_perception",
+          "detail": "sample_grasp_pose",
+          "start_ns": 2059444697,
+          "end_ns": 2070099202
+        },
+        {
+          "start_ns": 2070099202,
+          "end_ns": 2070659046,
+          "category": "runner"
+        },
+        {
+          "category": "decision_observation",
+          "detail": "RGB-D, gripper and history",
+          "start_ns": 2070659046,
+          "end_ns": 2079097157
+        },
+        {
+          "start_ns": 2079097157,
+          "end_ns": 2079100041,
+          "category": "runner"
+        },
+        {
+          "category": "supervisor",
+          "detail": "select action",
+          "start_ns": 2079100041,
+          "end_ns": 2083149172
+        },
+        {
+          "start_ns": 2083149172,
+          "end_ns": 2083164588,
+          "category": "runner"
+        },
+        {
+          "category": "robot",
+          "detail": "goto_pose",
+          "start_ns": 2083164588,
+          "end_ns": 3642742931
+        },
+        {
+          "start_ns": 3642742931,
+          "end_ns": 3643638808,
+          "category": "runner"
+        },
+        {
+          "category": "decision_observation",
+          "detail": "RGB-D, gripper and history",
+          "start_ns": 3643638808,
+          "end_ns": 3654069401
+        },
+        {
+          "start_ns": 3654069401,
+          "end_ns": 3654072545,
+          "category": "runner"
+        },
+        {
+          "category": "supervisor",
+          "detail": "select action",
+          "start_ns": 3654072545,
+          "end_ns": 3661596225
+        },
+        {
+          "start_ns": 3661596225,
+          "end_ns": 3661616526,
+          "category": "runner"
+        },
+        {
+          "category": "robot",
+          "detail": "close_gripper",
+          "start_ns": 3661616526,
+          "end_ns": 3934749061
+        },
+        {
+          "start_ns": 3934749061,
+          "end_ns": 3935637590,
+          "category": "runner"
+        },
+        {
+          "category": "decision_observation",
+          "detail": "RGB-D, gripper and history",
+          "start_ns": 3935637590,
+          "end_ns": 3944611309
+        },
+        {
+          "start_ns": 3944611309,
+          "end_ns": 3944614304,
+          "category": "runner"
+        },
+        {
+          "category": "supervisor",
+          "detail": "select action",
+          "start_ns": 3944614304,
+          "end_ns": 3950897314
+        },
+        {
+          "start_ns": 3950897314,
+          "end_ns": 3950917511,
+          "category": "runner"
+        },
+        {
+          "category": "robot",
+          "detail": "goto_pose",
+          "start_ns": 3950917511,
+          "end_ns": 4338969663
+        },
+        {
+          "start_ns": 4338969663,
+          "end_ns": 4339641312,
+          "category": "runner"
+        },
+        {
+          "category": "decision_observation",
+          "detail": "RGB-D, gripper and history",
+          "start_ns": 4339641312,
+          "end_ns": 4350483659
+        },
+        {
+          "start_ns": 4350483659,
+          "end_ns": 4350487025,
+          "category": "runner"
+        },
+        {
+          "category": "supervisor",
+          "detail": "select action",
+          "start_ns": 4350487025,
+          "end_ns": 4356177965
+        },
+        {
+          "start_ns": 4356177965,
+          "end_ns": 4356196502,
+          "category": "runner"
+        },
+        {
+          "category": "robot",
+          "detail": "open_gripper",
+          "start_ns": 4356196502,
+          "end_ns": 4595457515
+        },
+        {
+          "start_ns": 4595457515,
+          "end_ns": 4596050104,
+          "category": "runner"
+        },
+        {
+          "category": "decision_observation",
+          "detail": "RGB-D, gripper and history",
+          "start_ns": 4596050104,
+          "end_ns": 4605797102
+        },
+        {
+          "start_ns": 4605797102,
+          "end_ns": 4605800241,
+          "category": "runner"
+        },
+        {
+          "category": "supervisor",
+          "detail": "select action",
+          "start_ns": 4605800241,
+          "end_ns": 4612918093
+        },
+        {
+          "start_ns": 4612918093,
+          "end_ns": 4612934660,
+          "category": "runner"
+        },
+        {
+          "category": "robot",
+          "detail": "home_pose",
+          "start_ns": 4612934660,
+          "end_ns": 4883104538
+        },
+        {
+          "start_ns": 4883104538,
+          "end_ns": 4883598644,
+          "category": "runner"
+        },
+        {
+          "category": "automatic_replan",
+          "detail": "obtain Python",
+          "start_ns": 4883598644,
+          "end_ns": 10970216439
+        },
+        {
+          "start_ns": 10970216439,
+          "end_ns": 10970264721,
+          "category": "runner"
+        }
+      ]
+    }
+  },
+  "tape": {
+    "perception": [
+      {
+        "name": "get_object_pose",
+        "arguments": {
+          "object_name": "red cube",
+          "return_bbox_extent": true
+        },
+        "state": "ad8106551798a5f9767e753e249b0e6acb69883cab2da7134ed5277c9fb8f146",
+        "step": 30,
+        "result": [
+          [
+            0.5235676275367219,
+            -0.09333881845724654,
+            -0.09217477133160085
+          ],
+          [
+            -0.90845573104492,
+            0.08663661336842296,
+            -0.4005745904483311,
+            -0.08211138436807898
+          ],
+          [
+            0.060249996920749546,
+            0.050001116068362314,
+            0.038009972335475414
+          ]
+        ]
+      },
+      {
+        "name": "get_object_pose",
+        "arguments": {
+          "object_name": "green cube",
+          "return_bbox_extent": true
+        },
+        "state": "ad8106551798a5f9767e753e249b0e6acb69883cab2da7134ed5277c9fb8f146",
+        "step": 30,
+        "result": [
+          [
+            0.4555947065077889,
+            -0.0758084134917392,
+            -0.08790839136643402
+          ],
+          [
+            0.3454971635439906,
+            0.4747037249036582,
+            -0.7165103223729707,
+            -0.37669754641971154
+          ],
+          [
+            0.07470870456321546,
+            0.07036495389762468,
+            0.05911631951644885
+          ]
+        ]
+      },
+      {
+        "name": "sample_grasp_pose",
+        "arguments": {
+          "object_name": "red cube"
+        },
+        "state": "ad8106551798a5f9767e753e249b0e6acb69883cab2da7134ed5277c9fb8f146",
+        "step": 30,
+        "result": [
+          [
+            0.5023209453763575,
+            -0.08963743282084326,
+            -0.10542299824560253
+          ],
+          [
+            0.03256777894256584,
+            0.699390632569463,
+            -0.7073235336939321,
+            0.09739411085862099
+          ]
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "state": "0ffe912411484ad2c6a6167bab2bef45fc969bce684dcf372876666218dfbd48",
+        "step": 0,
+        "z": {
+          "pending": {
+            "tool": "open_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.5172364219366681,
+                -0.09416080628109864,
+                -0.10016438783046337
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.45255001430252956,
+                -0.06985130619096888,
+                -0.09419285520055651
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.4477947235648036,
+              -0.026665901505060007,
+              0.08582413300893921
+            ],
+            "wxyz": [
+              -0.0326102794335929,
+              0.7070671706348705,
+              -0.7047733553967339,
+              0.04782366996049494
+            ],
+            "opening": 0.20967554832981497
+          },
+          "previous_call": {
+            "tool": null,
+            "present": false,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "previous_call_returned": null,
+          "previous_choice": null,
+          "delta": {
+            "red": null,
+            "green": null,
+            "gripper": null,
+            "opening": null
+          },
+          "delta_valid": {
+            "red": false,
+            "green": false,
+            "gripper": false,
+            "opening": false
+          }
+        },
+        "flags": [],
+        "action": "continue",
+        "probability": 1.0
+      },
+      {
+        "state": "ad8106551798a5f9767e753e249b0e6acb69883cab2da7134ed5277c9fb8f146",
+        "step": 30,
+        "z": {
+          "pending": {
+            "tool": "goto_pose",
+            "present": true,
+            "pose_args_valid": true,
+            "xyz": [
+              0.5023209453763575,
+              -0.08963743282084326,
+              -0.10542299824560253
+            ],
+            "wxyz": [
+              0.03256777894256584,
+              0.699390632569463,
+              -0.7073235336939321,
+              0.09739411085862099
+            ],
+            "z_approach": 0.1
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.5171651430006075,
+                -0.09415936075637793,
+                -0.09940075670853757
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.4524475809473119,
+                -0.0696946536770795,
+                -0.09350926971902351
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.45806220303165657,
+              -0.027203771270029892,
+              0.09853498025083518
+            ],
+            "wxyz": [
+              -0.042109449641703794,
+              0.706320626591657,
+              -0.7042272090548408,
+              0.058326706823461784
+            ],
+            "opening": 0.9880568411298144
+          },
+          "previous_call": {
+            "tool": "open_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              -7.127893606062585e-05,
+              1.4455247207140198e-06,
+              0.0007636311219258035
+            ],
+            "green": [
+              -0.00010243335521764596,
+              0.00015665251388938262,
+              0.0006835854815329945
+            ],
+            "gripper": [
+              0.010267479466852969,
+              -0.0005378697649698859,
+              0.012710847241895973
+            ],
+            "opening": 0.7783812927999995
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "flags": [],
+        "action": "continue",
+        "probability": 1.0
+      },
+      {
+        "state": "7c6da1211e7c07a2f7996a286c24b36eec179fc9841c52683d97ce018a9bc089",
+        "step": 214,
+        "z": {
+          "pending": {
+            "tool": "close_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.5284599554620741,
+                -0.11222397324517529,
+                -0.10087710197914689
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.46555074629313564,
+                -0.058326483213001885,
+                -0.08934506660596085
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.5088776352413678,
+              -0.09107099628563692,
+              -0.09923869565347354
+            ],
+            "wxyz": [
+              0.09784053052718454,
+              0.9933065143933256,
+              -0.004872045247662325,
+              0.0612018155371602
+            ],
+            "opening": 0.10912956434234448
+          },
+          "previous_call": {
+            "tool": "goto_pose",
+            "present": true,
+            "pose_args_valid": true,
+            "xyz": [
+              0.5023209453763575,
+              -0.08963743282084326,
+              -0.10542299824560253
+            ],
+            "wxyz": [
+              0.03256777894256584,
+              0.699390632569463,
+              -0.7073235336939321,
+              0.09739411085862099
+            ],
+            "z_approach": 0.1
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              0.011294812461466686,
+              -0.018064612488797357,
+              -0.0014763452706093166
+            ],
+            "green": [
+              0.01310316534582373,
+              0.011368170464077614,
+              0.004164203113062662
+            ],
+            "gripper": [
+              0.05081543220971119,
+              -0.06386722501560703,
+              -0.19777367590430872
+            ],
+            "opening": -0.87892727678747
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "flags": [],
+        "action": "continue",
+        "probability": 1.0
+      },
+      {
+        "state": "784f2122ae1e4b309a3ae4a985f8683c2e4063e64977fd9cb2b4a2e0b4351dc4",
+        "step": 244,
+        "z": {
+          "pending": {
+            "tool": "goto_pose",
+            "present": true,
+            "pose_args_valid": true,
+            "xyz": [
+              0.4343480243474245,
+              -0.07210702785533592,
+              -0.04759347235447358
+            ],
+            "wxyz": [
+              0.03256777894256584,
+              0.699390632569463,
+              -0.7073235336939321,
+              0.09739411085862099
+            ],
+            "z_approach": 0.1
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.5284256942317631,
+                -0.10957931754826229,
+                -0.10103083883455169
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.46651124237980013,
+                -0.05860764382771204,
+                -0.09004300665922954
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.505815706677942,
+              -0.08925921891407221,
+              -0.10185928444371772
+            ],
+            "wxyz": [
+              0.0932882961014559,
+              0.9942994233388079,
+              -0.005779805128164678,
+              0.051308326919533374
+            ],
+            "opening": -0.0020718047812285536
+          },
+          "previous_call": {
+            "tool": "close_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              -3.42612303110279e-05,
+              0.0026446556969129953,
+              -0.00015373685540480408
+            ],
+            "green": [
+              0.0009604960866644863,
+              -0.00028116061471015336,
+              -0.0006979400532686891
+            ],
+            "gripper": [
+              -0.0030619285634257976,
+              0.00181177737156471,
+              -0.0026205887902441827
+            ],
+            "opening": -0.11120136912357304
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "flags": [],
+        "action": "continue",
+        "probability": 1.0
+      },
+      {
+        "state": "4d27edbf39564a61aa8b85d8219697eb4196e82a156310be4bb290730b7a08e4",
+        "step": 287,
+        "z": {
+          "pending": {
+            "tool": "open_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.4384273407081276,
+                -0.0813391904505342,
+                -0.045522831051398205
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.4509071275524762,
+                -0.08256447047718446,
+                -0.0947267918320027
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.4337213753207034,
+              -0.07039258714945171,
+              -0.045328918671650786
+            ],
+            "wxyz": [
+              0.09357298579659845,
+              0.994547228514638,
+              -0.0046542449106819475,
+              0.04580659982221567
+            ],
+            "opening": 0.47368202920595015
+          },
+          "previous_call": {
+            "tool": "goto_pose",
+            "present": true,
+            "pose_args_valid": true,
+            "xyz": [
+              0.4343480243474245,
+              -0.07210702785533592,
+              -0.04759347235447358
+            ],
+            "wxyz": [
+              0.03256777894256584,
+              0.699390632569463,
+              -0.7073235336939321,
+              0.09739411085862099
+            ],
+            "z_approach": 0.1
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              -0.0899983535236355,
+              0.028240127097728093,
+              0.055508007783153485
+            ],
+            "green": [
+              -0.015604114827323934,
+              -0.02395682664947242,
+              -0.004683785172773153
+            ],
+            "gripper": [
+              -0.07209433135723858,
+              0.0188666317646205,
+              0.05653036577206694
+            ],
+            "opening": 0.4757538339871787
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "flags": [],
+        "action": "continue",
+        "probability": 1.0
+      },
+      {
+        "state": "34a05d523e2de97a564f57c62fc5e21f6c510412c9b2f48962d968cd18b09b5d",
+        "step": 317,
+        "z": {
+          "pending": {
+            "tool": "home_pose",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "choices": [
+            "continue",
+            "quick_fix",
+            "replan"
+          ],
+          "cubes": {
+            "red": {
+              "xyz": [
+                0.4374593872623601,
+                -0.09118077942181477,
+                -0.0504338767139875
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            },
+            "green": {
+              "xyz": [
+                0.4501674038326774,
+                -0.08276588109880006,
+                -0.09495958970519362
+              ],
+              "visible": true,
+              "estimate_valid": true,
+              "age_s": 0.0
+            }
+          },
+          "gripper": {
+            "valid": true,
+            "xyz": [
+              0.433386428724712,
+              -0.07019319223011605,
+              -0.04730533093993694
+            ],
+            "wxyz": [
+              0.0919217852670075,
+              0.9946985594311772,
+              -0.005350593625702725,
+              0.045787906773715185
+            ],
+            "opening": 0.9870126740414064
+          },
+          "previous_call": {
+            "tool": "open_gripper",
+            "present": true,
+            "pose_args_valid": false,
+            "xyz": null,
+            "wxyz": null,
+            "z_approach": null
+          },
+          "previous_call_returned": true,
+          "previous_choice": "continue",
+          "delta": {
+            "red": [
+              -0.0009679534457674999,
+              -0.009841588971280568,
+              -0.004911045662589292
+            ],
+            "green": [
+              -0.0007397237197988016,
+              -0.0002014106216156053,
+              -0.00023279787319092915
+            ],
+            "gripper": [
+              -0.00033494659599137,
+              0.00019939491933565479,
+              -0.001976412268286154
+            ],
+            "opening": 0.5133306448354562
+          },
+          "delta_valid": {
+            "red": true,
+            "green": true,
+            "gripper": true,
+            "opening": true
+          }
+        },
+        "flags": [],
+        "action": "continue",
+        "probability": 1.0
+      }
+    ],
+    "turns": [
+      {
+        "key": "ordinary-8-continue-d3-continue-turn-0",
+        "request": "5bf463d8ffb272ea2420cdfb452654f8ce580fbc386d827aeef60c0cf39f02a3",
+        "id": "gen-1796593901-JASTMO976eGLQ6Tcix7G",
+        "http_s": 5.8968980819918215
+      }
+    ],
+    "prompt_version": 2
+  },
+  "from_decision_s": 7.025651306
+}

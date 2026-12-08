@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "2fb270e59dbb4965f06584880a1db13cc0eb3ec3eb0552ac47485e0b1a4856b9",
+  "effort": "low",
+  "program": "```python\nimport numpy as np\n\n# Unstack if necessary or just proceed assuming we can grasp the red cube safely\ngreen_pos, green_quat, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, red_quat, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# If green is on top of red, move it away first\nif green_pos[2] > red_pos[2] + 0.02 and np.linalg.norm(green_pos[:2] - red_pos[:2]) < 0.04:\n    g_grasp_pos, g_grasp_quat = sample_grasp_pose(\"green cube\")\n    open_gripper()\n    goto_pose(g_grasp_pos, g_grasp_quat, z_approach=0.1)\n    close_gripper()\n    \n    # Place green safely on the table\n    safe_place_pos = np.array([0.4, 0.0, 0.02])\n    goto_pose(safe_place_pos, g_grasp_quat, z_approach=0.1)\n    open_gripper()\n    goto_pose(safe_place_pos + np.array([0, 0, 0.1]), g_grasp_quat)\n\n    # Re-evaluate positions\n    green_pos, green_quat, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n    red_pos, red_quat, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Pick red cube\nr_grasp_pos, r_grasp_quat = sample_grasp_pose(\"red cube\")\nopen_gripper()\ngoto_pose(r_grasp_pos, r_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Place red on green\nplace_pos = green_pos.copy()\nplace_pos[2] += green_ext[2] / 2.0 + red_ext[2] / 2.0\nquat_down = np.array([0.0, 0.0, 1.0, 0.0])\n\ngoto_pose(place_pos, quat_down, z_approach=0.1)\nopen_gripper()\ngoto_pose(place_pos + np.array([0, 0, 0.1]), quat_down)\n```",
+  "response_id": "gen-1796501456-jHs9Hj6buItqWSVlqM0Z",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 18.839259271044284
+}

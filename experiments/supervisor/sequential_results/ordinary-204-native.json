@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 204,
+  "arm": "native",
+  "start": "458b58a0c9c9e51b7247c9615c0bef2e9c70172e97ca28d43b0fe44c7ed6c162",
+  "status": "finish",
+  "success": true,
+  "total_s": 31.88703885790892,
+  "measured_s": 31.88703885790892,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Open gripper initially\nopen_gripper()\n\n# Get grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and grasp it\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get pose and bounding box of the green cube to determine placement height\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Get bounding box of the red cube to calculate the exact placement height\n_, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate placement position (top of the green cube)\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.01\n\n# Go to the placement position\ngoto_pose(place_pos, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.1)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+  "initial_id": "gen-1796611676-Q8Vytrcmz9Kqql7rZRax",
+  "turns": [
+    {
+      "request": "9f21ec683f31db4cf8a70ab7d94245611ab3633ed8b357900bc80cee4b362220",
+      "stage": "initial",
+      "key": "initial-204",
+      "id": "gen-1796611676-Q8Vytrcmz9Kqql7rZRax",
+      "seconds": 18.639490517089143
+    },
+    {
+      "request": "3244821c9a5afa8f8f6415dd0ec17f0198b7331b71b9af528533967cf9387d64",
+      "stage": "automatic",
+      "key": "ordinary-204-native-turn-1",
+      "id": "gen-1796611702-OOeTBbd5XJhbgiXxvvHI",
+      "seconds": 4.687637839931995
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "677cf35ea03874ff0a3a4aa8da1fd0273f9588b3bf43cb796991186116630429"
+}

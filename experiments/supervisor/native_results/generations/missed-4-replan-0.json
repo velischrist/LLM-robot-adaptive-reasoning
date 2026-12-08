@@ -1,0 +1,22 @@
+{
+  "body_sha256": "7521b9a82f463428a1aba38717621e56c63743db221bba571663b632c10bce67",
+  "camera_sha256": "d1e0e136d2ec2890ec48c7a8e8a07597fb4a48ec1f63ee6d6f2464aab78b5f38",
+  "effort": null,
+  "http_s": 81.22938061808236,
+  "reply": {
+    "id": "gen-1796505930-mpnppu1ft5USozjyH1E6",
+    "object": "chat.completion",
+    "created": 1796505930,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\ngreen_pos_init, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos_init, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# 1. Unstack the green cube\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\nopen_gripper()\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the green cube up\ngoto_pose(green_grasp_pos + np.array([0, 0, 0.1]), green_grasp_quat)\n\n# Calculate a safe position on the table for the green cube\nsafe_pos = green_grasp_pos.copy()\nsafe_pos[1] -= 0.15 # Move to the side\n# Lower by the initial height difference to place it at the same level as the red cube\nsafe_pos[2] = green_grasp_pos[2] - (green_pos_init[2] - red_pos_init[2])\n\n# Move and drop green cube\ngoto_pose(safe_pos + np.array([0, 0, 0.1]), green_grasp_quat)\ngoto_pose(safe_pos, green_grasp_quat, z_approach=0.05)\nopen_gripper()\n\n# Lift gripper away\ngoto_pose(safe_pos + np.array([0, 0, 0.1]), green_grasp_quat)\n\n# 2. Grasp the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube up\ngoto_pose(red_grasp_pos + np.array([0, 0, 0.1]), red_grasp_quat)\n\n# 3. Place the red cube on top of the green cube\n# Update green cube pose\ngreen_pos_new, _, green_ext_new = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate target gripper position based on original grasp offset\ngrasp_offset = red_grasp_pos - red_pos_init\ntarget_pos = green_pos_new.copy()\ntarget_pos[2] += green_ext_new[2] / 2.0 + red_ext[2] / 2.0\ntarget_gripper_pos = target_pos + grasp_offset\n\n# Move and place red cube\ngoto_pose(target_gripper_pos + np.array([0, 0, 0.1]), red_grasp_quat)\ngoto_pose(target_gripper_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Lift gripper away\ngoto_pose(target_gripper_pos + np.array([0, 0, 0.1]), red_grasp_quat)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

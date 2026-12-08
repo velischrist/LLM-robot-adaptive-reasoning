@@ -1,0 +1,22 @@
+{
+  "body_sha256": "3135f6f7cef07c32c83f2d7b3cacd907e706aafe49a26f1788edecdc180cc285",
+  "camera_sha256": "886a39fa616c0e3e21aa70742a6f4b500e169175776b0d034350300722405810",
+  "effort": "low",
+  "http_s": 16.128212029114366,
+  "reply": {
+    "id": "gen-1796506208-xGEEXzjR7nwJo4AQKxbF",
+    "object": "chat.completion",
+    "created": 1796506208,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```python\nimport numpy as np\n\n# Grasp the green cube to move it off the red cube\nopen_gripper()\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Move the green cube to an empty spot on the table\ngoto_pose(green_grasp_pos + np.array([0.0, 0.0, 0.1]), green_grasp_quat)\nsafe_drop_pos = np.array([0.5, 0.1, -0.11])\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(safe_drop_pos + np.array([0.0, 0.0, 0.1]), down_quat)\ngoto_pose(safe_drop_pos, down_quat)\nopen_gripper()\ngoto_pose(safe_drop_pos + np.array([0.0, 0.0, 0.1]), down_quat)\n\n# Grasp the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Move the red cube up\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.1]), red_grasp_quat)\n\n# Place the red cube on top of the green cube\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nplace_pos = green_pos.copy()\nplace_pos[2] += green_ext[2] / 2.0 + 0.02\n\ngoto_pose(place_pos, down_quat, z_approach=0.1)\nopen_gripper()\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.1]), down_quat)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

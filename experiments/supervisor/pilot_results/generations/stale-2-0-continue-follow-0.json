@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "4b80dfbde1a2fa05342bf55c370c8e698e7196d1d802ff46174fc777ad67ce72",
+  "effort": "low",
+  "program": "import numpy as np\n\n# Get object poses\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Get grasp pose for red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift red cube\nlift_pos = grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, grasp_quat)\n\n# Calculate placement position (green cube center + half green height + half red height)\nplace_z = green_pos[2] + green_extent[2]/2 + red_extent[2]/2\nplace_pos = green_pos.copy()\nplace_pos[2] = place_z\n\n# Move to placement position and release\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Move back to safe height\npost_place_pos = place_pos.copy()\npost_place_pos[2] += 0.1\ngoto_pose(post_place_pos, grasp_quat)\n\nhome_pose()",
+  "response_id": "gen-1796437783-6WCM7QMB0nOj0CWLmMpw",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 7.372242671903223
+}

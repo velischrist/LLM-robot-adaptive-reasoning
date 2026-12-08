@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-45-probe-turn-4",
+  "sha256": "c124a9661becdbbab388ac112ca896a4d9eb618296d43f83af6b1cfb2c1e3755",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 27.665613513905555,
+  "reply": {
+    "id": "gen-1796669542-dbVnR6Um1FWodlGf9e4r",
+    "object": "chat.completion",
+    "created": 1796669542,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open before grasping\nopen_gripper()\n\n# Sample grasp pose for the red cube\nred_grasp_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(red_grasp_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get object poses and extents for placement logic\ngreen_obj_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_obj_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# We want to stack the red cube on top of the green cube.\n# First, calculate where the center of the red cube should end up.\ntarget_red_obj_pos = green_obj_pos.copy()\ntarget_red_obj_pos[2] = green_obj_pos[2] + (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0)\n\n# Since the robot controls the TCP (tool center point), we calculate the required TCP position.\n# The offset between the TCP and the red cube's center remains constant during the move.\nplace_pos = target_red_obj_pos + (red_grasp_pos - red_obj_pos)\nplace_pos[2] += 0.005 # Small offset to avoid hard collision when placing\n\n# Move to the calculated placement position and open the gripper\ngoto_pose(place_pos, red_quat, z_approach=0.1)\nopen_gripper()\n\n# Return to the home position\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

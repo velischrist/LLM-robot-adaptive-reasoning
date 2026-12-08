@@ -1,0 +1,23 @@
+{
+  "key": "stale-231-fitted_q-turn-5",
+  "sha256": "0dae918886cdf3d40686658197ed8e481be50bc6c6967fb740656a9f16db0961",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 54.26226345682517,
+  "reply": {
+    "id": "gen-1796634218-HI6rveILc8fus8VWxQXV",
+    "object": "chat.completion",
+    "created": 1796634218,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open before anything\nopen_gripper()\n\n# Get the initial pose of the red cube to compute offset between grasp and center\nred_center, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and grasp it\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose of the green cube to place the red cube on top\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the exact place position for the gripper\nplace_pos = np.zeros(3)\n\n# Align the center of the red cube with the center of the green cube\n# by maintaining the relative XY offset from the grasp\nplace_pos[0] = green_pos[0] + (red_pos[0] - red_center[0])\nplace_pos[1] = green_pos[1] + (red_pos[1] - red_center[1])\n\n# Calculate the Z offset required to put the red cube's bottom on top of the green cube's top\ntarget_bottom_z = green_pos[2] + green_bbox[2] / 2.0 + 0.005  # 5mm clearance above green cube\ncurrent_bottom_z = red_center[2] - red_bbox[2] / 2.0\nz_offset = target_bottom_z - current_bottom_z\nplace_pos[2] = red_pos[2] + z_offset\n\n# Move to the place position using the same orientation as the grasp\ngoto_pose(place_pos, red_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube safely\nopen_gripper()\n\n# Return to a safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

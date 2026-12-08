@@ -1,0 +1,57 @@
+{
+  "case": "stale",
+  "seed": 200,
+  "arm": "native",
+  "start": "bf2b8f0a78d93e2aaaa624128679f45edb1138fefea14c21438d131fc4b39952",
+  "status": "horizon",
+  "success": false,
+  "total_s": 202.37337968498468,
+  "measured_s": 173.38063637004234,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 28.992743314942345
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to prepare for grasping\nopen_gripper()\n\n# Get a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose('red cube')\n\n# Move to the grasp pose with an approach from above to avoid knocking the cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\n\n# Close the gripper to grasp the red cube\nclose_gripper()\n\n# Get the pose and bounding box extent of the green cube to determine the placement position\ngreen_pos, _, green_extent = get_object_pose('green cube', return_bbox_extent=True)\n\n# Calculate the placement position\n# We want to place it on top of the green cube, so we add the green cube's Z extent \n# to the green cube's Z position. This provides a safe height for the gripper \n# (assuming the gripper holds the red cube near its center).\nplace_pos = green_pos.copy()\nplace_pos[2] += green_extent[2]\n\n# Use the standard downward orientation for the gripper\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Move to the placement position with an approach from above\ngoto_pose(place_pos, place_quat, z_approach=0.1)\n\n# Open the gripper to drop the red cube on top of the green cube\nopen_gripper()\n\n# Move to the home pose to clear the view\nhome_pose()",
+  "initial_id": "gen-1796606491-EjbEGFgGBjXJMRT3MSnF",
+  "turns": [
+    {
+      "request": "7504efd0bed8665194b57788450fa2249fe9ebbfb06bdd29538ec303f0f3c036",
+      "stage": "initial",
+      "key": "initial-200",
+      "id": "gen-1796606491-EjbEGFgGBjXJMRT3MSnF",
+      "seconds": 29.00008289096877
+    },
+    {
+      "request": "f2a87e0f61946ba44710e08d1fe3491a6a4337bea04e9c926e2ae2470ef19809",
+      "stage": "automatic",
+      "key": "stale-200-native-turn-1",
+      "id": "gen-1796607797-s8L78tIwrWcfBUtHzPcu",
+      "seconds": 40.382877049036324
+    },
+    {
+      "request": "f29a6994458925725bd566c66960b011853102286157fb218a157fc704d5b65f",
+      "stage": "automatic",
+      "key": "stale-200-native-turn-2",
+      "id": "gen-1796607846-rm2XHzdg2ExF8VbkhDIP",
+      "seconds": 48.71273276000284
+    },
+    {
+      "request": "300351a61d498a67a467a07766e1517199f5a4cb30d3f80ff114f5b0c87a756a",
+      "stage": "automatic",
+      "key": "stale-200-native-turn-3",
+      "id": "gen-1796607902-YeAtwrBPM3Tp5EwFArMJ",
+      "seconds": 20.13388844486326
+    },
+    {
+      "request": "a6c891e668b3846f28c7102dbb677a90b209c52e017d01f5588ea054c7d8a0ad",
+      "stage": "automatic",
+      "key": "stale-200-native-turn-4",
+      "id": "gen-1796607933-gFovVmnbT48ZOTqtepE2",
+      "seconds": 24.836936915991828
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "ac6750a6cd6546c946f541723f13c70404b354bed2b312978124a50d9e8a5258"
+}

@@ -1,0 +1,23 @@
+{
+  "key": "stale-47-native-turn-2",
+  "sha256": "e4e229861ef2413241e488293733eae2a59ab11007a4109241b11cb2a6b57599",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 31.055417900905013,
+  "reply": {
+    "id": "gen-1796624645-AdrGXgrskldZoPgYfdtU",
+    "object": "chat.completion",
+    "created": 1796624645,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\nopen_gripper()\n\n# Get object poses and extents\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the grasp pose and pick up the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the translation required to move the red cube onto the green cube\ndelta_pos = green_pos - red_pos\n\n# Adjust the Z translation so the red cube's bottom is slightly above the green cube's top\nred_bottom = red_pos[2] - red_extent[2] / 2.0\ngreen_top = green_pos[2] + green_extent[2] / 2.0\ndelta_pos[2] = green_top - red_bottom + 0.02  # 2 cm clearance for drop\n\n# Calculate target placement pose\nplace_pos = grasp_pos + delta_pos\n\n# Move to the place position keeping the exact same grasp orientation\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\n\n# Release the red cube\nopen_gripper()\n\n# Safely return home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

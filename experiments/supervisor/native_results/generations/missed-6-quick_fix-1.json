@@ -1,0 +1,22 @@
+{
+  "body_sha256": "3bb1cdf1b242c50e8bae58677177501f8bee79dba062c72f4a59dd3757a35870",
+  "camera_sha256": "ec63a3c4ad67627412f1f8f32b5c51ec6a05f6860f1eb3f94f26722850dd8bf5",
+  "effort": "low",
+  "http_s": 10.571013624081388,
+  "reply": {
+    "id": "gen-1796506499-ipGpxqSryQ8p1GeLpIKl",
+    "object": "chat.completion",
+    "created": 1796506499,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```python\nimport numpy as np\n\n# Open gripper to start fresh\nopen_gripper()\n\n# Get poses\ngreen_pos, _ = sample_grasp_pose(\"green cube\")\ngreen_target, _, _ = get_object_pose(\"green cube\")\n\n# Unstack the green cube from the red cube\nquat = np.array([0., 0., 1., 0.])\ngoto_pose(green_pos, quat, z_approach=0.1)\nclose_gripper()\n\n# Move it aside\naside_pos = green_pos + np.array([0.0, 0.15, 0.0])\ngoto_pose(aside_pos, quat, z_approach=0.1)\ngoto_pose(aside_pos, quat)\nopen_gripper()\n\n# Now pick the red cube\nred_pos, _ = sample_grasp_pose(\"red cube\")\ngoto_pose(red_pos, quat, z_approach=0.1)\nclose_gripper()\n\n# Place it on the green cube\ngreen_new_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\nplace_pos = green_new_pos + np.array([0.0, 0.0, green_extent[2] + 0.02])\n\ngoto_pose(place_pos, quat, z_approach=0.1)\ngoto_pose(place_pos, quat)\nopen_gripper()\n\n# Return to safe home\ngoto_pose(place_pos, quat, z_approach=0.1)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

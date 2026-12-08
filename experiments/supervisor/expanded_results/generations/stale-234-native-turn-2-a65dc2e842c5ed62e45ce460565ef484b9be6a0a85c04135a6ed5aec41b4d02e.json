@@ -1,0 +1,23 @@
+{
+  "key": "stale-234-native-turn-2",
+  "sha256": "a65dc2e842c5ed62e45ce460565ef484b9be6a0a85c04135a6ed5aec41b4d02e",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 22.482103363145143,
+  "reply": {
+    "id": "gen-1796631920-EuMuJmtBmOdnGt8SoDYY",
+    "object": "chat.completion",
+    "created": 1796631920,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get object poses\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp pose\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Calculate offset between gripper grasp pose and red cube position\noffset = grasp_pos - red_pos\n\n# Calculate target place pose for the gripper\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.005\nplace_pos = target_red_pos + offset\n\n# Grasp\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Place\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Retreat\nplace_pos_up = place_pos.copy()\nplace_pos_up[2] += 0.1\ngoto_pose(place_pos_up, grasp_quat)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

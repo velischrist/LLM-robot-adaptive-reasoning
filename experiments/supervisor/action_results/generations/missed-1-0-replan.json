@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "98b2c4e123c536386074696ef81232f07c8769a755aae18b2b280ce9bbabfc0a",
+  "effort": "medium",
+  "program": "REGENERATE\n```python\nimport numpy as np\n\n# Get the positions and extents of the cubes\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# 1. Unstack the green cube from the red cube\ng_grasp_pos, g_grasp_quat = sample_grasp_pose(\"green cube\")\nopen_gripper()\ngoto_pose(g_grasp_pos, g_grasp_quat, z_approach=0.1)\nclose_gripper()\ngoto_pose(g_grasp_pos + np.array([0, 0, 0.15]), g_grasp_quat)\n\n# Place the green cube on the table, away from the red cube\ng_target_pos = g_grasp_pos.copy()\ng_target_pos[1] += 0.20 # Move 20cm along Y-axis to an empty spot\n# Provide the correct Z height: table height is represented by the red cube's current Z\ng_target_pos[2] = red_pos[2] + (g_grasp_pos[2] - green_pos[2])\nquat_down = np.array([0.0, 0.0, 1.0, 0.0])\n\ngoto_pose(g_target_pos, quat_down, z_approach=0.1)\nopen_gripper()\ngoto_pose(g_target_pos + np.array([0, 0, 0.15]), quat_down)\n\n# 2. Pick up the red cube\nr_grasp_pos, r_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(r_grasp_pos, r_grasp_quat, z_approach=0.1)\nclose_gripper()\ngoto_pose(r_grasp_pos + np.array([0, 0, 0.15]), r_grasp_quat)\n\n# 3. Stack the red cube on top of the green cube\nr_target_pos = g_target_pos.copy()\n# The required Z placement height is the previous placement height + extents\nr_target_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0)\n\ngoto_pose(r_target_pos, quat_down, z_approach=0.1)\nopen_gripper()\ngoto_pose(r_target_pos + np.array([0, 0, 0.15]), quat_down)\n```",
+  "response_id": "gen-1796501386-eHclKkpYXpuO5hGEjF2o",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 37.962082386016846
+}

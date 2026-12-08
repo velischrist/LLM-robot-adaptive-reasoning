@@ -1,0 +1,47 @@
+--- a/capx/envs/base.py
++++ b/capx/envs/base.py
+@@ -56,6 +56,10 @@
+         """
+         raise NotImplementedError
+ 
++    def get_camera_observation(self) -> ObsType:
++        """Acquire the observation used by camera-based tools."""
++        return self.get_observation()
++
+     @abstractmethod
+     def compute_reward(self) -> SupportsFloat:
+         """
+--- a/capx/envs/simulators/robosuite_base.py
++++ b/capx/envs/simulators/robosuite_base.py
+@@ -74,6 +74,11 @@
+         self._current_joints = np.zeros(7, dtype=np.float64)
+         self._gripper_fraction = 1.0  # 1.0 = open, 0.0 = closed
+ 
++    def get_camera_observation(self) -> dict[str, Any]:
++        # Headless control steps can skip RGB, depth and segmentation updates.
++        self.robosuite_env._get_observations(force_update=True)
++        return self.get_observation()
++
+     def _init_robot_links(self) -> None:
+         """Initialize robot link indices and base transforms. Call after robosuite_env is created."""
+         self.gripper_metric_length = 0.04
+--- a/capx/integrations/franka/control.py
++++ b/capx/integrations/franka/control.py
+@@ -153,7 +153,7 @@
+         """
+         self._log_step("get_object_pose", f"Detecting object **'{object_name}'** …")
+         start_time = time.time()
+-        obs = self._env.get_observation()
++        obs = self._env.get_camera_observation()
+ 
+         rbg_imgs = obs_get_rgb(obs)
+         assert len(rbg_imgs.keys()) > 0, "No RGB images in obs"
+@@ -289,7 +289,7 @@
+         """
+         self._log_step("sample_grasp_pose", f"Planning grasp for **'{object_name}'** …")
+         start_time = time.time()
+-        obs = self._env.get_observation()
++        obs = self._env.get_camera_observation()
+ 
+         rbg_imgs = obs_get_rgb(obs)
+         assert len(rbg_imgs.keys()) > 0, "No RGB images in obs"

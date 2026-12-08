@@ -1,0 +1,23 @@
+{
+  "key": "stale-702-native-turn-1",
+  "sha256": "ae2ab8aece939386d44b5924ebfa8c53add139fa0bc9bdaa3f989edbddbc0ff5",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 53.89279691595584,
+  "reply": {
+    "id": "gen-1796675403-tslt83e5EQBmOV7goILu",
+    "object": "chat.completion",
+    "created": 1796675403,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\ndef quat_to_rot_matrix(q):\n    w, x, y, z = q\n    return np.array([\n        [1 - 2*y**2 - 2*z**2, 2*x*y - 2*z*w, 2*x*z + 2*y*w],\n        [2*x*y + 2*z*w, 1 - 2*x**2 - 2*z**2, 2*y*z - 2*x*w],\n        [2*x*z - 2*y*w, 2*y*z + 2*x*w, 1 - 2*x**2 - 2*y**2]\n    ])\n\ndef get_z_extents(pos, quat, bbox):\n    R = quat_to_rot_matrix(quat)\n    corners = []\n    for i in [-1, 1]:\n        for j in [-1, 1]:\n            for k in [-1, 1]:\n                corner = pos + R @ (np.array([i, j, k]) * bbox / 2)\n                corners.append(corner[2])\n    return min(corners), max(corners)\n\n# Get object poses and dimensions\ngreen_pos, green_quat, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, red_quat, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate correct bounding box extents in world Z to handle any object rotations\n_, green_top_z = get_z_extents(green_pos, green_quat, green_bbox)\nred_bottom_z, _ = get_z_extents(red_pos, red_quat, red_bbox)\nred_center_z_offset = red_pos[2] - red_bottom_z\n\n# Grasp the red cube\nopen_gripper()\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate placement position based on grasp offset\noffset = red_grasp_pos - red_pos\ntarget_red_center = green_pos.copy()\ntarget_red_center[2] = green_top_z + red_center_z_offset + 0.005 # 5mm clearance to avoid collisions\n\nplace_pos = target_red_center + offset\n\n# Place the red cube on top of the green cube\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Move robot to safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

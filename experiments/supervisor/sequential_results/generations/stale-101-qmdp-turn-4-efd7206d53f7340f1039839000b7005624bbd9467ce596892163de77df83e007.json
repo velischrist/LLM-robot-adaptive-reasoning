@@ -1,0 +1,23 @@
+{
+  "key": "stale-101-qmdp-turn-4",
+  "sha256": "efd7206d53f7340f1039839000b7005624bbd9467ce596892163de77df83e007",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 22.38156693801284,
+  "reply": {
+    "id": "gen-1796606016-yTl6OxQaITrWlPnzp1zQ",
+    "object": "chat.completion",
+    "created": 1796606016,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Sample grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(red_pos, red_quat, z_approach=0.15)\nclose_gripper()\n\n# Get the pose and bounding box of both cubes to calculate exact placement height\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate the place position on top of the green cube\nplace_pos = green_pos.copy()\n# The place position z should be the center of the green cube + half its height + half the red cube's height + a tiny offset\nplace_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n\n# Approach and place the red cube on top of the green cube\n# Using (0, 0, 1, 0) WXYZ for a standard top-down placement\ngoto_pose(place_pos, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.15)\nopen_gripper()\n\n# Return to safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

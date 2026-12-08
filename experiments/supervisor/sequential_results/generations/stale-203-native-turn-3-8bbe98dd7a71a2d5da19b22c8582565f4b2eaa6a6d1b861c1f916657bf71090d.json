@@ -1,0 +1,23 @@
+{
+  "key": "stale-203-native-turn-3",
+  "sha256": "8bbe98dd7a71a2d5da19b22c8582565f4b2eaa6a6d1b861c1f916657bf71090d",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 41.71025340794586,
+  "reply": {
+    "id": "gen-1796610177-R4sb7vlgJjXTj2Q0Nj37",
+    "object": "chat.completion",
+    "created": 1796610177,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper before grasping\nopen_gripper()\n\n# Get initial poses of the objects\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Use a top-down grasp to avoid side collisions during placement\ngrasp_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngrasp_pos = np.copy(red_pos)\n# Grasp slightly above the center to avoid hitting the table with the gripper fingers\ngrasp_pos[2] += 0.01\n\n# Move to the red cube and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube straight up\ngoto_pose(grasp_pos + np.array([0, 0, 0.2]), grasp_quat)\n\n# Calculate the target placement pose\ntarget_tcp_pos = np.copy(green_pos)\n# Target height for red cube center: green center + half green height + half red height + small drop offset\ntarget_red_center_z = green_pos[2] + green_bbox[2]/2 + red_bbox[2]/2 + 0.01\n# The TCP is currently 0.01m above the red cube's center\ntarget_tcp_pos[2] = target_red_center_z + 0.01\n\n# Move to the target placement pose above the green cube\ngoto_pose(target_tcp_pos + np.array([0, 0, 0.15]), grasp_quat)\ngoto_pose(target_tcp_pos, grasp_quat)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Lift up after releasing\ngoto_pose(target_tcp_pos + np.array([0, 0, 0.15]), grasp_quat)\n\n# Move back to the safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

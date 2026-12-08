@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-700-native-turn-2",
+  "sha256": "0646b4ea1111f8ab194848bfb1cf252b7a16c581fe416c8db40791d03e7955a0",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 42.006153465015814,
+  "reply": {
+    "id": "gen-1796674672-1jxNPB8KQ5wJ5F6sS0lk",
+    "object": "chat.completion",
+    "created": 1796674672,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get the positions and bounding box extents of the cubes\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a valid grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Calculate the offset between the end-effector grasp position and the red cube's center\ngrasp_offset = grasp_pos - red_pos\n\n# Calculate target end effector position to stack the red cube on the green cube\ntarget_ee_pos = np.copy(green_pos)\n# Target red center Z is green center Z + half of green max extent + half of red max extent + 1cm clearance drop\ntarget_ee_pos[2] = green_pos[2] + (np.max(green_ext) / 2.0) + (np.max(red_ext) / 2.0) + 0.01\ntarget_ee_pos += grasp_offset\n\n# Move to the target placement position and release\ngoto_pose(target_ee_pos, grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Move the robot to a safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "case": "stale",
+  "seed": 44,
+  "arm": "native",
+  "start": "f417bc4a187d22e6be1811c4169322ce2bd9c988d140f2fe0a9b115ad989d0e8",
+  "status": "finish",
+  "success": true,
+  "total_s": 67.3003141740337,
+  "measured_s": 43.812639040872455,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 23.487675133161247
+  },
+  "initial_program": "import numpy as np\n\n# Get the poses and extents of the red and green cubes\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the placement position on top of the green cube\n# The z-coordinate is the top of the green cube plus half the height of the red cube, with a small clearance\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.01\n\n# Place the red cube\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(place_pos, place_quat, z_approach=0.1)\n\n# Release the red cube and return home\nopen_gripper()\nhome_pose()",
+  "initial_id": "gen-1796623747-VBUKa2XGryEhSiLnEFRh",
+  "turns": [
+    {
+      "request": "5ec1ee88c97961e804bd8e4bc5865b09f297a8c557568aa72e0b8ae3ec0e1f21",
+      "stage": "initial",
+      "key": "initial-44",
+      "id": "gen-1796623747-VBUKa2XGryEhSiLnEFRh",
+      "seconds": 23.49813451897353
+    },
+    {
+      "request": "620e7e00cd91aee5d6917577bf04f193152d798655adbdc5d6c41f11fa05573f",
+      "stage": "automatic",
+      "key": "stale-44-native-turn-1",
+      "id": "gen-1796623953-J0kLLtj0wnvsGXn8BQqF",
+      "seconds": 25.135449670953676
+    },
+    {
+      "request": "2f31fa456748120db0e0897ca57f3125a3a666fb8db89eae89f9ab0c4855d1aa",
+      "stage": "automatic",
+      "key": "stale-44-native-turn-2",
+      "id": "gen-1796623986-gj04yRSifcEUshTQ61nH",
+      "seconds": 3.7335745829623193
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "1844f965f9d4c83f7b13852779b9a8a3307875bf8397ce8861460a1fbe4e83f0"
+}

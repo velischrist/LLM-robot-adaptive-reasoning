@@ -1,0 +1,23 @@
+{
+  "key": "stale-235-native-turn-4",
+  "sha256": "d2ee95b12201982269101af3fb747c20887687ed244c22592473ed9ce280a6bb",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 29.75457706209272,
+  "reply": {
+    "id": "gen-1796632255-2wxjT3P6M9c4gUIVf4b7",
+    "object": "chat.completion",
+    "created": 1796632255,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to start\nopen_gripper()\n\n# Get the initial poses and extents of both cubes before moving anything\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp pose\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Calculate the offset between the red cube center and the grasp pose\noffset = grasp_pos - red_pos\n\n# Go to grasp position and close gripper\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the cube straight up\nlift_pos = np.copy(grasp_pos)\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, grasp_quat)\n\n# Calculate target center for the red cube on top of the green cube\ntarget_red_center = np.copy(green_pos)\ntarget_red_center[2] = green_pos[2] + (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.005\n\n# Calculate the target grasp pose to place the red cube center at the target center\ntarget_grasp_pos = target_red_center + offset\n\n# Move to placement position with approach\ngoto_pose(target_grasp_pos, grasp_quat, z_approach=0.15)\n\n# Open gripper to release the cube\nopen_gripper()\n\n# Lift the gripper up slightly before returning home to avoid knocking the cube\nretreat_pos = np.copy(target_grasp_pos)\nretreat_pos[2] += 0.15\ngoto_pose(retreat_pos, grasp_quat)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "stale-10-rule-d8-quick_fix-turn-5",
+  "sha256": "6b908f22b31b50a2930aafc2f63b6fe69a4dbfe109647652ef0ddc31445ed206",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 23.433303287019953,
+  "reply": {
+    "id": "gen-1796518294-HDv2unij3uvVqHUKgUIA",
+    "object": "chat.completion",
+    "created": 1796518294,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure the gripper is open before starting\nopen_gripper()\n\n# Get the extent of both cubes to calculate stacking height accurately\n_, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube straight up\nlift_pos = grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, grasp_quat)\n\n# Re-evaluate the green cube's position in case it moved\ngreen_pos_updated, _, _ = get_object_pose(\"green cube\")\n\n# Calculate the precise placement position on top of the green cube\nplace_pos = green_pos_updated.copy()\nplace_pos[2] += (green_ext[2] / 2) + (red_ext[2] / 2) + 0.01\n\n# Approach the place position and release the cube\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Return to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

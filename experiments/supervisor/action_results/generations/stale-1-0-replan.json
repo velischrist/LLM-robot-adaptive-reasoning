@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "3187522e401dfd034dbe7722eca4a3362ae5b4ec0b4b546e1a5d72c374d43de4",
+  "effort": "medium",
+  "program": "REGENERATE\n```python\nimport numpy as np\n\n# Get the grasp quaternion for placement orientation as per rules\n_, quat = sample_grasp_pose(\"red cube\")\n\n# Get poses and extents to calculate stacking height\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\n\nplace_z = green_pos[2] + green_extent[2]/2 + red_extent[2]/2\nplace_pos = np.array([green_pos[0], green_pos[1], place_z])\n\n# Lift up to a safe height before lateral movement\nred_pos, _, _ = get_object_pose(\"red cube\")\ngoto_pose(np.array([red_pos[0], red_pos[1], 0.2]), quat, z_approach=0.0)\n\n# Move to the green cube and stack\ngoto_pose(place_pos, quat, z_approach=0.1)\nopen_gripper()\n\n# Lift back up to safe height and go home\ngoto_pose(place_pos + np.array([0, 0, 0.2]), quat, z_approach=0.0)\nhome_pose()\n```",
+  "response_id": "gen-1796501357-YsAlePI09gEri94psFzJ",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 28.169085164088756
+}

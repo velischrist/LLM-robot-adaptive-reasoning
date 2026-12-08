@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-48-probe-turn-3",
+  "sha256": "a9db750dee41f9180d4951abfe9790343b08386fb049e6f759038b67c807f01a",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 25.489440554985777,
+  "reply": {
+    "id": "gen-1796625088-Xy3OjsCSV322AfqTB4KG",
+    "object": "chat.completion",
+    "created": 1796625088,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open before grasping\nopen_gripper()\n\n# Sample grasp pose for the red cube and grasp it\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and bounding box of the green cube\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate placement position on top of the green cube\n# Adding the full height of the green cube plus a small clearance\nplace_pos = green_pos.copy()\nplace_pos[2] += green_extent[2] + 0.02\n\n# Define gripper down orientation\ngripper_down_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Move to the placement position with a vertical approach\ngoto_pose(place_pos, gripper_down_quat, z_approach=0.1)\n\n# Release the red cube\nopen_gripper()\n\n# Move up before going home to avoid knocking over the placed block\nlift_pos = place_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, gripper_down_quat)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

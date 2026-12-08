@@ -1,0 +1,23 @@
+{
+  "key": "stale-801-explicit-reacquire-turn-1",
+  "sha256": "e1a5a360f8b40a7f7a48358af88ede4dd7e498a36e4ce46d0c53df9e40b328ca",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 39.331351194065064,
+  "reply": {
+    "id": "gen-1796685339-7WUi4ysSdXhdo7uo7NGg",
+    "object": "chat.completion",
+    "created": 1796685339,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Previous pre-lift data from console\nred_pos_pre_lift = np.array([0.57739827, 0.09218289, -0.09636445])\ngrasp_pos = np.array([0.56899145, 0.09831693, -0.10072551])\ngrasp_quat = np.array([-0.07848295, 0.42335109, 0.86650328, 0.25255961])\n\n# 1. Short vertical lift to verify grasp\nlift_pos = grasp_pos + np.array([0.0, 0.0, 0.15])\ngoto_pose(lift_pos, grasp_quat)\n\n# 2. Fresh observation of red\nred_pos_post_lift, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# 3. Compare red's fresh post-lift height with its measured pre-lift height\nif red_pos_post_lift[2] > red_pos_pre_lift[2] + 0.05:\n    # Lift confirmed: red is in the gripper\n    green_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n    \n    # Calculate placement position directly above the green cube\n    target_red_pos = np.copy(green_pos)\n    target_red_pos[2] += (green_bbox[2] / 2.0 + red_bbox[2] / 2.0)\n    \n    # Calculate TCP target using the offset\n    tcp_offset = grasp_pos - red_pos_pre_lift\n    target_tcp = target_red_pos + tcp_offset\n    \n    # Place red cube\n    goto_pose(target_tcp, grasp_quat, z_approach=0.1)\n    open_gripper()\n    \n    # Withdraw straight up before any lateral or home motion\n    withdraw_pos = target_tcp + np.array([0.0, 0.0, 0.15])\n    goto_pose(withdraw_pos, grasp_quat)\n    home_pose()\nelse:\n    # Lift unconfirmed: red stayed near the table\n    open_gripper()\n    \n    # Remeasure and reacquire\n    red_pos_retry, _, _ = get_object_pose(\"red cube\")\n    new_grasp_pos, new_grasp_quat = sample_grasp_pose(\"red cube\")\n    \n    # Grasp again\n    goto_pose(new_grasp_pos, new_grasp_quat, z_approach=0.1)\n    close_gripper()\n    \n    # Lift again and end block for visual feedback\n    new_lift_pos = new_grasp_pos + np.array([0.0, 0.0, 0.15])\n    goto_pose(new_lift_pos, new_grasp_quat)\n\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

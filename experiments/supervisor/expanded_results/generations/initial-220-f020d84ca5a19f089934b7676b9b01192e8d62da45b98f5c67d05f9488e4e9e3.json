@@ -1,0 +1,23 @@
+{
+  "key": "initial-220",
+  "sha256": "f020d84ca5a19f089934b7676b9b01192e8d62da45b98f5c67d05f9488e4e9e3",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 15.792835247004405,
+  "reply": {
+    "id": "gen-1796627663-wTKN5UYOZ2J5H45lDw6O",
+    "object": "chat.completion",
+    "created": 1796627663,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "import numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get the grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube with an approach distance from above\ngoto_pose(red_pos, red_quat, z_approach=0.1)\n\n# Close the gripper to grasp the red cube\nclose_gripper()\n\n# Get the pose and bounding box of the green cube to determine the placement height\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the placement position (on top of the green cube)\n# Assuming green_pos is at the center of the object, adding the full z-extent\n# places it roughly a half-extent above the green cube's top surface.\nplace_pos = np.copy(green_pos)\nplace_pos[2] += green_bbox[2]\n\n# Move to the placement position on top of the green cube\n# We use the same grasp quaternion to maintain the orientation\ngoto_pose(place_pos, red_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

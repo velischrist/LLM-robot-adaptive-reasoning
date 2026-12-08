@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-40-twice-turn-4",
+  "sha256": "8b8c4e9ad0d46075dced3d65121935a344858fccf494e5cfaa15168b8d5ebf2d",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 104.60267495107837,
+  "reply": {
+    "id": "gen-1796601885-KR4vCugmSmGjDSqtZr0z",
+    "object": "chat.completion",
+    "created": 1796601885,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# The robot is currently holding the red cube near the green cube.\n# Move straight up first to avoid scraping the green cube or the table when rotating.\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\nup_pos = red_grasp_pos.copy()\nup_pos[2] += 0.15\n\n# Keep the current grasp orientation during the upward movement\ngoto_pose(up_pos, red_grasp_quat)\n\n# Now that we are safely in the air, get the green cube pose\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate placement position on top of the green cube\nplace_pos = green_pos.copy()\n# Using 0.065m to comfortably clear half of green cube's height (~0.035m) \n# and half of red cube's height (~0.027m)\nplace_pos[2] += 0.065\n\n# Use gripper down orientation for placement\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Go to placement pose with z_approach to descend from above\ngoto_pose(place_pos, place_quat, z_approach=0.15)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

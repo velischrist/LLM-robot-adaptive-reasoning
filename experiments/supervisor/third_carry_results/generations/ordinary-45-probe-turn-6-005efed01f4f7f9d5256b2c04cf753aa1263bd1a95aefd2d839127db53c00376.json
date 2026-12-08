@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-45-probe-turn-6",
+  "sha256": "005efed01f4f7f9d5256b2c04cf753aa1263bd1a95aefd2d839127db53c00376",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 62.28768054000102,
+  "reply": {
+    "id": "gen-1796669618-3zrF7ZqDxaJ7N5kwAz8r",
+    "object": "chat.completion",
+    "created": 1796669618,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# 1. Get initial poses and extents for both cubes\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# 2. Sample grasp pose for the red cube\nred_grasp_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# 3. Approach and grasp the red cube safely\nopen_gripper()\ngoto_pose(red_grasp_pos, red_quat, z_approach=0.15)\nclose_gripper()\n\n# 4. Lift the red cube straight up to avoid knocking anything over\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.15]), red_quat)\n\n# 5. Calculate precise placement position\n# The constant offset between TCP and object center in world frame\ntcp_offset = red_grasp_pos - red_pos\n\n# Desired red cube center position (stacked on green cube with a 1cm drop gap)\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.01\n\n# Desired TCP position for placement\nplace_tcp_pos = target_red_pos + tcp_offset\n\n# 6. Move to the placement position and open the gripper\ngoto_pose(place_tcp_pos, red_quat, z_approach=0.15)\nopen_gripper()\n\n# 7. Move straight up to clear the stacked cubes safely\ngoto_pose(place_tcp_pos + np.array([0.0, 0.0, 0.15]), red_quat)\n\n# 8. Return safely to the home position\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

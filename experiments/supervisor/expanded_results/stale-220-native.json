@@ -1,0 +1,36 @@
+{
+  "case": "stale",
+  "seed": 220,
+  "arm": "native",
+  "start": "a49979f01508823d45e81cf8df7a22a9a9124c432f1745c9e9904b97945c12b4",
+  "status": "finish",
+  "success": true,
+  "total_s": 25.32403305801563,
+  "measured_s": 9.537779757985845,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 15.786253300029784
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get the grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube with an approach distance from above\ngoto_pose(red_pos, red_quat, z_approach=0.1)\n\n# Close the gripper to grasp the red cube\nclose_gripper()\n\n# Get the pose and bounding box of the green cube to determine the placement height\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the placement position (on top of the green cube)\n# Assuming green_pos is at the center of the object, adding the full z-extent\n# places it roughly a half-extent above the green cube's top surface.\nplace_pos = np.copy(green_pos)\nplace_pos[2] += green_bbox[2]\n\n# Move to the placement position on top of the green cube\n# We use the same grasp quaternion to maintain the orientation\ngoto_pose(place_pos, red_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+  "initial_id": "gen-1796627663-wTKN5UYOZ2J5H45lDw6O",
+  "turns": [
+    {
+      "request": "f020d84ca5a19f089934b7676b9b01192e8d62da45b98f5c67d05f9488e4e9e3",
+      "stage": "initial",
+      "key": "initial-220",
+      "id": "gen-1796627663-wTKN5UYOZ2J5H45lDw6O",
+      "seconds": 15.792835247004405
+    },
+    {
+      "request": "ffa6f3aff5e288ed90d2f206bc06351ea7b12fb9f9da6bbaabc85840185fcb47",
+      "stage": "automatic",
+      "key": "stale-220-native-turn-1",
+      "id": "gen-1796627926-mGjbvlluQLJuRoanRVr3",
+      "seconds": 4.01957666198723
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "7dd107d9fe20fafac093d20977365342c48863d1f82c760fae239cdde254cb08"
+}

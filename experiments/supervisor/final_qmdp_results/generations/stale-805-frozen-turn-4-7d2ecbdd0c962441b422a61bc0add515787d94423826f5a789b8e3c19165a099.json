@@ -1,0 +1,23 @@
+{
+  "key": "stale-805-frozen-turn-4",
+  "sha256": "7d2ecbdd0c962441b422a61bc0add515787d94423826f5a789b8e3c19165a099",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 27.331533811986446,
+  "reply": {
+    "id": "gen-1796679556-moLoBr5RgboiTRRhgmit",
+    "object": "chat.completion",
+    "created": 1796679556,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to prepare\nopen_gripper()\n\n# Get the initial pose of the red cube to plan the grasp\nred_obj_pos, _, red_bbox = get_object_pose('red cube', return_bbox_extent=True)\nred_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\n\n# Move to the red cube and grasp it\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube straight up first to avoid collisions\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, red_grasp_quat)\n\n# Get the green cube's pose\ngreen_obj_pos, _, green_bbox = get_object_pose('green cube', return_bbox_extent=True)\n\n# Calculate the target position for the red cube's center\ntarget_red_pos = green_obj_pos.copy()\ntarget_red_pos[2] = green_obj_pos[2] + (green_bbox[2] / 2) + (red_bbox[2] / 2) + 0.002\n\n# Calculate the placement TCP position using the grasp offset\ntcp_offset = red_grasp_pos - red_obj_pos\nplace_pos = target_red_pos + tcp_offset\n\n# Move to the placement pose with approach from above\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.15)\n\n# Release the red cube\nopen_gripper()\n\n# Lift the arm straight up to avoid knocking the stack over\npost_place_pos = place_pos.copy()\npost_place_pos[2] += 0.15\ngoto_pose(post_place_pos, red_grasp_quat)\n\n# Safely return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "initial-12",
+  "sha256": "ce295ca2c3865d40afba8febf815f3f9d061c61726eecbddfab19284dd11ca9c",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 24.98610325390473,
+  "reply": {
+    "id": "gen-1796518020-ACCybgTbwqGpzECgXXAG",
+    "object": "chat.completion",
+    "created": 1796518020,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "import numpy as np\n\n# 1. Unstack the green cube from the red cube\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Place the green cube on the table to the left of the red cube\nred_pos, _, _ = get_object_pose(\"red cube\")\ngreen_place_pos = red_pos.copy()\ngreen_place_pos[1] += 0.15\ngreen_place_pos[2] = red_pos[2]\ngoto_pose(green_place_pos, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.15)\nopen_gripper()\n\n# 2. Pick up the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# 3. Place the red cube on top of the green cube\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_place_pos = green_pos.copy()\n# Offset the placement position by the bounding box extent in Z to stack it\nred_place_pos[2] += green_bbox[2] + 0.01\n\ngoto_pose(red_place_pos, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.15)\nopen_gripper()\nhome_pose()"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

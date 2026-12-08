@@ -1,0 +1,23 @@
+{
+  "key": "stale-39-rule-turn-3",
+  "sha256": "eaa2bc0a55e52d533ff6fa6f78cb76a522dbe98cc0b88ca4f51f1e36caa4af1c",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 15.83874099701643,
+  "reply": {
+    "id": "gen-1796598187-25mOgjLklePXIYrvdEPi",
+    "object": "chat.completion",
+    "created": 1796598187,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE```python\nimport numpy as np\n\n# Make sure gripper is open\nopen_gripper()\n\n# Get poses and bounding boxes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp pose\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Calculate where the center of the red cube should be\ntarget_red_pos = green_pos.copy()\n# Add half the height of the green cube and half the height of the red cube to get the new Z center\ntarget_red_pos[2] += np.max(green_bbox) / 2.0 + np.max(red_bbox) / 2.0 + 0.005 # Small clearance\n\n# Calculate the gripper place pose by offsetting the grasp pose by the difference in object positions\nplace_pos = grasp_pos + (target_red_pos - red_pos)\n\n# Move to place position with a Z approach\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\n\n# Open gripper to release the object\nopen_gripper()\n\n# Move back to a safe home position\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

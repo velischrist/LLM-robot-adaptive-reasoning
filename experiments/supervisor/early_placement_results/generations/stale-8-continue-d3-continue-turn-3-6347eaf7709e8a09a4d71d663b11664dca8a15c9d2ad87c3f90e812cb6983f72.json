@@ -1,0 +1,23 @@
+{
+  "key": "stale-8-continue-d3-continue-turn-3",
+  "sha256": "6347eaf7709e8a09a4d71d663b11664dca8a15c9d2ad87c3f90e812cb6983f72",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 23.90627590683289,
+  "reply": {
+    "id": "gen-1796593999-SEURtV8HNqQ4CxvWfeRz",
+    "object": "chat.completion",
+    "created": 1796593999,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to prepare for grasping\nopen_gripper()\n\n# Get the current poses and extents for both cubes\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to grasp pose with approach\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Calculate translation needed for the red cube to sit on the green cube\ntarget_red_pos = np.copy(green_pos)\n# Shift Z up by half the max extent of both cubes to be safe, plus a small drop height\ntarget_red_pos[2] += (np.max(green_ext) / 2.0) + (np.max(red_ext) / 2.0) + 0.005\n\n# Apply the same translation to the TCP position\ntranslation = target_red_pos - red_pos\nplace_tcp_pos = grasp_pos + translation\n\n# Move to the target place pose with approach\ngoto_pose(place_tcp_pos, grasp_quat, z_approach=0.15)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

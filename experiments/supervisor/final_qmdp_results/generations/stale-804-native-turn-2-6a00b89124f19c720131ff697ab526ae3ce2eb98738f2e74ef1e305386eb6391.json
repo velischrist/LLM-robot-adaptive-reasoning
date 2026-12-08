@@ -1,0 +1,23 @@
+{
+  "key": "stale-804-native-turn-2",
+  "sha256": "6a00b89124f19c720131ff697ab526ae3ce2eb98738f2e74ef1e305386eb6391",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 23.439479364082217,
+  "reply": {
+    "id": "gen-1796678291-5FxuugUZrlxpXR0TFkM6",
+    "object": "chat.completion",
+    "created": 1796678291,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get poses and bounding box extents\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Grasp the red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube straight up to avoid collisions\nlift_pos = grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, grasp_quat)\n\n# Calculate the target placement position for the red cube\ntarget_z = green_pos[2] + green_bbox[2]/2 + red_bbox[2]/2 + 0.005\ndisplacement = np.array([green_pos[0] - red_pos[0], green_pos[1] - red_pos[1], target_z - red_pos[2]])\n\n# Calculate the target gripper position based on the displacement\ntarget_gripper_pos = grasp_pos + displacement\n\n# Move to the target position using z_approach for a top-down placement\ngoto_pose(target_gripper_pos, grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Withdraw the gripper upwards before returning home\nwithdraw_pos = target_gripper_pos.copy()\nwithdraw_pos[2] += 0.15\ngoto_pose(withdraw_pos, grasp_quat)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -23,6 +23,12 @@ Results and videos are saved under
 `/workspace/cap-x/outputs/google_gemini-3.1-pro-preview/disturbed_cube_stack_multiturn/`.
 Videos omit inference waits; use console timings for model latency.
 
+The simulator writes each applied or cancelled shift to its own JSON file in
+`experiments/cube_disturbance/outputs/events/` under the project root.
+Reset info records the file path. The file records the exact requested and
+applied movement and cube positions when the shift occurs. Writing directly
+to the file keeps this telemetry out of CaP-X's model-facing console output.
+
 For single-generation execution, use `disturbed_cube_stack.yaml` instead and
 choose a different output directory. The custom Python environment and YAMLs
 are needed to add the scheduled displacement to CaP-X's cube-stacking task.

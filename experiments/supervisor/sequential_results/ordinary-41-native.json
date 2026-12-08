@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 41,
+  "arm": "native",
+  "start": "034c6362559f6bcb10b0ff14a5de55e2e3374f2d8655fafcd0cca18a8a15bd88",
+  "status": "finish",
+  "success": true,
+  "total_s": 54.64772187615745,
+  "measured_s": 10.617293602088466,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 44.03042827406898
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get the positions and bounding box extents of the red and green cubes\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the grasp pose using an approach from above, then close the gripper\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube to avoid collisions before moving horizontally\ngoto_pose(grasp_pos + np.array([0.0, 0.0, 0.15]), grasp_quat)\n\n# Calculate the target position for the red cube (on top of the green cube)\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] = green_pos[2] + green_extent[2] / 2.0 + red_extent[2] / 2.0 + 0.005\n\n# The place pose of the gripper should maintain its relative offset from the red cube's center\nplace_pos = grasp_pos + (target_red_pos - red_pos)\n\n# Move to the place pose using an approach from above, then open the gripper\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Retreat slightly to avoid knocking over the stack, then return home\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.15]), grasp_quat)\nhome_pose()",
+  "initial_id": "gen-1796602281-lmtNLsrMrKKwveLVXlbv",
+  "turns": [
+    {
+      "request": "f1fca5b257cb8529d3d5b119d78924c25db3f4e0939a929c45564c6880c4d825",
+      "stage": "initial",
+      "key": "initial-41",
+      "id": "gen-1796602281-lmtNLsrMrKKwveLVXlbv",
+      "seconds": 44.03815727494657
+    },
+    {
+      "request": "707d53f1c8042f1d3c7b1c7786e6eb87566ae05c6dc79d3ab9b9abcfcd55773e",
+      "stage": "automatic",
+      "key": "ordinary-41-native-turn-1",
+      "id": "gen-1796602550-hdnbRakQalaQi5nXdCkG",
+      "seconds": 3.3057154659181833
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "30391c2a111162628e3302fccbc5757ed4e65a5639d4f422739d2bb23d505ad2"
+}

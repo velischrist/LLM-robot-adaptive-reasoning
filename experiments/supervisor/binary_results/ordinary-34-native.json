@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 34,
+  "arm": "native",
+  "start": "85d036e2a42e2e60b50c054019ccc223f4946c33f7e1cc19adbd0309c9c320b6",
+  "status": "finish",
+  "success": false,
+  "total_s": 105.2014308560174,
+  "measured_s": 105.2014308560174,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# 1. Sample grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# 2. Get object poses and extents to calculate placement height\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# 3. Grasp the red cube\nopen_gripper()\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# 4. Calculate the target position for the red cube's center\ntarget_red_pos = green_pos.copy()\n# Place the red cube so its bottom rests on the top of the green cube\ntarget_red_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0)\n\n# Calculate the gripper's target pose by adding the grasp offset relative to the red cube's center\nplace_pos = target_red_pos + (red_grasp_pos - red_pos)\n\n# 5. Place the red cube\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# 6. Move safely out of the way\nhome_pose()",
+  "initial_id": "gen-1796596258-poH9Tneh1vuqnXwyPxJm",
+  "turns": [
+    {
+      "request": "9f4abfdab6000861f3ccd8538fabd78f578e4d06586464f40b60edadb11487b0",
+      "stage": "initial",
+      "key": "initial-34",
+      "id": "gen-1796596258-poH9Tneh1vuqnXwyPxJm",
+      "seconds": 34.479456017958
+    },
+    {
+      "request": "8e3a410b922ace84103b9a0d2c001c0f86f50ff7096a214596885af6c97ae7f3",
+      "stage": "automatic",
+      "key": "ordinary-34-native-turn-1",
+      "id": "gen-1796596310-5lAoVLpbC2UvOFhDiGwX",
+      "seconds": 51.76468692882918
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "291d94ce439483da623cb294b1cd14ea5543cd7638f5f3784ce1c1a82fcab126"
+}

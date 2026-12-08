@@ -1,0 +1,22 @@
+{
+  "body_sha256": "b31e7399062bb0969c2e5f380934beac0886e20a2d5f3e640bb567f2c67d8ef0",
+  "camera_sha256": "d1e0e136d2ec2890ec48c7a8e8a07597fb4a48ec1f63ee6d6f2464aab78b5f38",
+  "effort": "low",
+  "http_s": 11.93819440389052,
+  "reply": {
+    "id": "gen-1796505907-imV8bPPzkc03wpDzseFU",
+    "object": "chat.completion",
+    "created": 1796505907,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```python\nimport numpy as np\n\n# Re-plan from the current state\nquat = np.array([0., 0., 1., 0.])\n\n# The green cube is currently on top of the red cube.\n# 1. Move the green cube away\ngreen_pos, _ = sample_grasp_pose(\"green cube\")\nopen_gripper()\ngoto_pose(green_pos, quat, z_approach=0.1)\nclose_gripper()\n\n# Place green cube on the table nearby\ngreen_target_pos = green_pos + np.array([0.0, 0.15, -0.04]) # adjusting for table height\ngoto_pose(green_target_pos, quat, z_approach=0.1)\nopen_gripper()\n\n# 2. Grasp the red cube\nred_pos, _ = sample_grasp_pose(\"red cube\")\ngoto_pose(red_pos, quat, z_approach=0.1)\nclose_gripper()\n\n# 3. Place the red cube on top of the green cube\n# We placed the green cube at green_target_pos.\n# The top of the green cube is roughly green_target_pos + [0, 0, 0.05]\nred_target_pos = green_target_pos + np.array([0.0, 0.0, 0.045])\ngoto_pose(red_target_pos, quat, z_approach=0.1)\nopen_gripper()\n\n# Move up\ngoto_pose(red_target_pos + np.array([0.0, 0.0, 0.1]), quat)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "branch-stale-8-4-replan",
+  "sha256": "685d77181c2b74e27f065e4e07cf76f16bb56cdf3488ebff49f128fec9662ad3",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 70.19414245407097,
+  "reply": {
+    "id": "gen-1796512253-5wFg7h84OHSQASlmlKcg",
+    "object": "chat.completion",
+    "created": 1796512253,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get current poses and extents for both cubes\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Restore initial pose states to compute the fixed offset between the TCP and the red cube\nred_pos_initial = np.array([0.52356763, -0.09333882, -0.09217477])\ngrasp_pos = np.array([0.50232095, -0.08963743, -0.105423])\ngrasp_quat = np.array([0.03256778, 0.69939063, -0.70732353, 0.09739411])\n\n# Calculate fixed offset between TCP and red cube center\ntcp_offset = grasp_pos - red_pos_initial\n\n# Target position for red cube: center of green cube, but with a safer drop height (3cm)\ntarget_red_pos = np.copy(green_pos)\ntarget_red_pos[2] = green_pos[2] + (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.03\n\n# Calculate target TCP pose\ntarget_tcp_pos = target_red_pos + tcp_offset\n\n# Move to the target pose with z_approach to lift up and clear any obstacles before descending\ngoto_pose(target_tcp_pos, grasp_quat, z_approach=0.1)\n\n# Open gripper to drop the red cube into place\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

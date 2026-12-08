@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 40,
+  "arm": "native",
+  "start": "de93f895a64f37fb7b6ad1f5a377fc0fa503756d14f62c0c743f4cd28fcf408d",
+  "status": "finish",
+  "success": true,
+  "total_s": 27.135939918924123,
+  "measured_s": 27.135939918924123,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Get grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Open gripper and go to grasp pose\nopen_gripper()\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\n\n# Close gripper to grasp the red cube\nclose_gripper()\n\n# Get pose and bounding box of the green cube to calculate placement height\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate placement position (center of green cube + half height of green cube + half height of red cube)\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n\n# Use gripper down orientation for placement\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Go to placement pose\ngoto_pose(place_pos, place_quat, z_approach=0.1)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+  "initial_id": "gen-1796601698-kiQ9Q60GAYMFi6sFjB7R",
+  "turns": [
+    {
+      "request": "aa43114154aaef86b1893af46eaccf09715d5347247b1cc4184d23c35f597c17",
+      "stage": "initial",
+      "key": "initial-40",
+      "id": "gen-1796601698-kiQ9Q60GAYMFi6sFjB7R",
+      "seconds": 15.54504827503115
+    },
+    {
+      "request": "d6591d847cd787de0bcb92d19a403b33ed6885b6e31b86e98342341e18292b65",
+      "stage": "automatic",
+      "key": "ordinary-40-native-turn-1",
+      "id": "gen-1796601721-rYAJISrc9IFoGrZWRSbC",
+      "seconds": 3.4982291019987315
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "aaeecbb4b8eca9ff79193c577fa454d8bf1c506c93fc1a6a68f6b777a06170fb"
+}

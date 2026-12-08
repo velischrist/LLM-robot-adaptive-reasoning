@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "e991a73e48f68f7b3bc5929677fb703e98d67fc577713ab1340e77762baebc48",
+  "effort": "high",
+  "program": "import numpy as np\n\n# Get object poses and extents\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Use standard downward orientation\nquat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# 1. Lift the red cube to a safe height before moving laterally\nsafe_height = 0.25\ngoto_pose(np.array([red_pos[0], red_pos[1], safe_height]), quat)\n\n# 2. Calculate the placement position\nplace_z = green_pos[2] + green_extent[2] / 2 + red_extent[2] / 2\nplace_pos = np.array([green_pos[0], green_pos[1], place_z])\n\n# 3. Move laterally to safely above the green cube\ngoto_pose(np.array([green_pos[0], green_pos[1], safe_height]), quat)\n\n# 4. Gently place the red cube on the green cube using z_approach\ngoto_pose(place_pos, quat, z_approach=0.1)\n\n# 5. Release the cube\nopen_gripper()",
+  "response_id": "gen-1796437503-OK9cjfH7kjQiOxcoR3mo",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 39.26042364584282
+}

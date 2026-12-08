@@ -1,0 +1,22 @@
+{
+  "body_sha256": "3cb8114ff43cd5bbcb60b837311320a06cfce0181fa0a10bddaa00fb673f212c",
+  "camera_sha256": "886a39fa616c0e3e21aa70742a6f4b500e169175776b0d034350300722405810",
+  "effort": null,
+  "http_s": 71.98041921202093,
+  "reply": {
+    "id": "gen-1796506240-qBRdZHpcnOt4CaU9AzzS",
+    "object": "chat.completion",
+    "created": 1796506240,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get initial poses of the cubes\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Standard downward orientation for placement\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# 1. Unstack the green cube from the red cube\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\nopen_gripper()\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the green cube safely\ngoto_pose(green_grasp_pos + np.array([0.0, 0.0, 0.15]), green_grasp_quat)\n\n# Place the green cube on the table (offset along the Y-axis)\nplace_green_pos = red_pos.copy()\nplace_green_pos[1] += 0.15\n# Calculate the correct Z height for resting on the table\nplace_green_pos[2] = red_pos[2] - red_ext[2]/2 + green_ext[2]/2\n\ngoto_pose(place_green_pos + np.array([0.0, 0.0, 0.15]), down_quat)\ngoto_pose(place_green_pos, down_quat, z_approach=0.1)\nopen_gripper()\n\n# Lift the gripper after placing the green cube\ngoto_pose(place_green_pos + np.array([0.0, 0.0, 0.15]), down_quat)\n\n# 2. Pick up the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n# Move above the red cube first to avoid lateral collisions\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube safely\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\n\n# 3. Place the red cube on top of the green cube\n# Get the updated pose of the green cube now that it's on the table\ngreen_new_pos, _, green_new_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\nplace_red_pos = green_new_pos.copy()\n# Calculate Z position to stack red exactly on top of green\nplace_red_pos[2] = green_new_pos[2] + green_new_ext[2]/2 + red_ext[2]/2\n\ngoto_pose(place_red_pos + np.array([0.0, 0.0, 0.15]), down_quat)\ngoto_pose(place_red_pos, down_quat, z_approach=0.1)\nopen_gripper()\n\n# Lift the gripper to finish the task\ngoto_pose(place_red_pos + np.array([0.0, 0.0, 0.15]), down_quat)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

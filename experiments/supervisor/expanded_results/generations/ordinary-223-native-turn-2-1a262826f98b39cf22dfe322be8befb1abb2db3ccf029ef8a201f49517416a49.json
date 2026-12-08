@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-223-native-turn-2",
+  "sha256": "1a262826f98b39cf22dfe322be8befb1abb2db3ccf029ef8a201f49517416a49",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 38.57266418496147,
+  "reply": {
+    "id": "gen-1796628915-R7JPeVJxch2kOy6YoVev",
+    "object": "chat.completion",
+    "created": 1796628915,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get object poses and extents\npos_green, _, ext_green = get_object_pose('green cube', return_bbox_extent=True)\npos_red, _, ext_red = get_object_pose('red cube', return_bbox_extent=True)\n\n# Sample grasp pose\npos_grasp, quat_grasp = sample_grasp_pose('red cube')\n\n# Grasp the red cube\nopen_gripper()\ngoto_pose(pos_grasp, quat_grasp, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube straight up\npos_lift = pos_grasp.copy()\npos_lift[2] += 0.2\ngoto_pose(pos_lift, quat_grasp)\n\n# Calculate placement pose\npos_place = pos_green.copy()\n\n# Match the x, y offset of the grasp relative to the red cube center\npos_place[0] += (pos_grasp[0] - pos_red[0])\npos_place[1] += (pos_grasp[1] - pos_red[1])\n\n# Calculate Z position for placement\n# Top of the green cube\ntop_of_green = pos_green[2] + (ext_green[2] / 2.0)\n\n# Bottom of the red cube relative to the gripper grasp position\nbottom_relative_to_gripper = (pos_red[2] - ext_red[2] / 2.0) - pos_grasp[2]\n\n# Desired gripper Z: top of green cube + 2 cm drop clearance - bottom relative to gripper\npos_place[2] = top_of_green + 0.02 - bottom_relative_to_gripper\n\n# Move to the placement pose with a z_approach offset to come down vertically\ngoto_pose(pos_place, quat_grasp, z_approach=0.15)\n\n# Open gripper to drop the red cube on top of the green cube\nopen_gripper()\n\n# Lift the gripper up after placing\npos_lift_place = pos_place.copy()\npos_lift_place[2] += 0.2\ngoto_pose(pos_lift_place, quat_grasp)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

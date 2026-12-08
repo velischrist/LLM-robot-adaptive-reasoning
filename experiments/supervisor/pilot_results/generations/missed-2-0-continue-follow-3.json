@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "e0364030b8ce4384193ae4e554e0c0cabdfca2bed0796da32ec65db0b40405e2",
+  "effort": "low",
+  "program": "import numpy as np\n\n# Get poses and extents\nred_pos, _, red_ext = get_object_pose('red cube', return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose('green cube', return_bbox_extent=True)\n\n# Sample grasp for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\n\n# Calculate target position for placement\n# The red cube needs to be exactly on top of the green cube\ntarget_red_center = green_pos.copy()\ntarget_red_center[2] = green_pos[2] + (green_ext[2] / 2.0) + (red_ext[2] / 2.0)\n\n# Calculate gripper position for placement based on the offset\ngrasp_offset = red_grasp_pos - red_pos\ntarget_gripper_pos = target_red_center + grasp_offset\n\n# Pick the red cube\nopen_gripper()\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Place on the green cube\ngoto_pose(target_gripper_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Return home\nhome_pose()",
+  "response_id": "gen-1796438147-VJJhMOBdIRokTWYx5J6N",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 8.476019329857081
+}

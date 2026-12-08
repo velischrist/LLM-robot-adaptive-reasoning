@@ -1,0 +1,272 @@
+{
+  "case": "compound",
+  "seed": 7,
+  "index": 3,
+  "action": "mixed",
+  "state": "5e409575b4e8dc52c26b7cc0feb4ba9009e4b5d50e30055976f7162d263ed067",
+  "status": "success",
+  "success": true,
+  "remaining_s": 123.40097770304419,
+  "turns": [
+    {
+      "action": "replan",
+      "automatic": false,
+      "id": "gen-1796512331-OrSddMszG88yrPlOyCO3",
+      "inference_s": 51.79104356910102,
+      "request_sha256": "acc26f11b41ceffe2b148228e99e73fcd3c5d80b157a0861ed7506747128a94e",
+      "program": "import numpy as np\n\n# Ensure the gripper is open before starting\nopen_gripper()\n\n# 1. Grasp the green cube to unstack it\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the green cube\nlift_pos = green_grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, green_grasp_quat)\n\n# Calculate safe placement on the table for the green cube\n# We use the red cube's initial position to find the table's Z-coordinate\nred_pos_init, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos_init, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\ntable_z = red_pos_init[2] - red_ext[2] / 2\ngreen_place_pos = red_pos_init.copy()\ngreen_place_pos[1] -= 0.2  # Place it 20cm to the side of the red cube\n# Add 2cm extra height to the placement to avoid supervisor collision interruption\ngreen_place_pos[2] = table_z + green_ext[2] / 2 + 0.02 \n\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Place the green cube on the table safely\ngoto_pose(green_place_pos, down_quat, z_approach=0.15)\nopen_gripper()\n\n# Lift the gripper up after placing the green cube\nlift_pos = green_place_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, down_quat)\n\n# 2. Grasp the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, red_grasp_quat)\n\n# Get the updated pose of the green cube to place the red cube on top\ngreen_pos_new, _, green_ext_new = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos_new, _, red_ext_new = get_object_pose(\"red cube\", return_bbox_extent=True)\n\nred_place_pos = green_pos_new.copy()\n# Add 1cm extra height for safe placement drop without collision\nred_place_pos[2] = green_pos_new[2] + green_ext_new[2] / 2 + red_ext_new[2] / 2 + 0.01\n\n# Place the red cube on top of the green cube\ngoto_pose(red_place_pos, down_quat, z_approach=0.15)\nopen_gripper()\n\n# Lift the gripper after stacking\nlift_pos = red_place_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, down_quat)\n\n# Move robot to the safe home pose\nhome_pose()"
+    },
+    {
+      "action": "replan",
+      "automatic": true,
+      "id": "gen-1796512397-q2viSDlJbYtbTrSCrYFy",
+      "inference_s": 25.09059946006164,
+      "request_sha256": "11e6f659837313f58208d3be172a079956d9eea0adca639d33c30a5065d0752f",
+      "program": "import numpy as np\n\nopen_gripper()\n\n# 1. Unstack Green Cube\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.15)\nclose_gripper()\n\nlift_pos = green_grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, green_grasp_quat)\n\n# Calculate table Z using the red cube's pose\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ntable_z = red_pos[2] - red_ext[2] / 2\n\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n# Place green cube safely away from the red cube\ngreen_place_pos = np.array([0.5, 0.0, table_z + green_ext[2] / 2 + 0.01])\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\ngoto_pose(green_place_pos, down_quat, z_approach=0.15)\nopen_gripper()\n\nlift_pos = green_place_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, down_quat)\n\n# 2. Pick Red Cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, red_grasp_quat)\n\n# 3. Place Red Cube on Green Cube\ngreen_pos_new, _, green_ext_new = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos_new, _, red_ext_new = get_object_pose(\"red cube\", return_bbox_extent=True)\n\nred_place_pos = green_pos_new.copy()\nred_place_pos[2] = green_pos_new[2] + green_ext_new[2] / 2 + red_ext_new[2] / 2 + 0.01\n\ngoto_pose(red_place_pos, down_quat, z_approach=0.15)\nopen_gripper()\n\nlift_pos = red_place_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, down_quat)\n\nhome_pose()"
+    },
+    {
+      "action": "replan",
+      "automatic": true,
+      "id": "gen-1796512435-RFThUQJrTe4p3RzR0cHt",
+      "inference_s": 12.62018182897009,
+      "request_sha256": "35395562a182f5d1ff8294549ddc93afb624bc28e619434e5f7ad94b70d2cd0f",
+      "program": "import numpy as np\n\nopen_gripper()\n\n# 1. Grasp the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, red_grasp_quat)\n\n# 2. Place the red cube on the green cube\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\nred_place_pos = green_pos.copy()\nred_place_pos[2] = green_pos[2] + green_ext[2] / 2 + red_ext[2] / 2 + 0.01\n\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(red_place_pos, down_quat, z_approach=0.15)\nopen_gripper()\n\n# Lift gripper after placing\nlift_pos = red_place_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, down_quat)\n\n# Move home\nhome_pose()"
+    }
+  ],
+  "decisions": [
+    {
+      "step": 104,
+      "pending": "goto_pose",
+      "action": "replan",
+      "flags": [
+        "empty lift",
+        "grasped object left behind"
+      ]
+    },
+    {
+      "step": 134,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": [
+        "empty lift",
+        "grasped object left behind"
+      ]
+    },
+    {
+      "step": 173,
+      "pending": "close_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 203,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 222,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": [
+        "empty lift"
+      ]
+    },
+    {
+      "step": 263,
+      "pending": "open_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 293,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 313,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 436,
+      "pending": "close_gripper",
+      "action": "continue",
+      "flags": [
+        "close away from both cubes"
+      ]
+    },
+    {
+      "step": 466,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 483,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": [
+        "empty lift"
+      ]
+    },
+    {
+      "step": 527,
+      "pending": "open_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 557,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 577,
+      "pending": "home_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 640,
+      "pending": "open_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 670,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 731,
+      "pending": "close_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 761,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 782,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 828,
+      "pending": "open_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 858,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 877,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 920,
+      "pending": "close_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 950,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 968,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 1007,
+      "pending": "open_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 1037,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 1056,
+      "pending": "home_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 1119,
+      "pending": "open_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 1149,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 1226,
+      "pending": "close_gripper",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 1256,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 1277,
+      "pending": "goto_pose",
+      "action": "continue",
+      "flags": []
+    },
+    {
+      "step": 1314,
+      "pending": "open_gripper",
+      "action": "continue",
+      "flags": []
+    }
+  ],
+  "evaluator_events": [
+    {
+      "step": 55,
+      "event": "first close stayed open"
+    },
+    {
+      "step": 953,
+      "event": "green shifted during red transfer",
+      "evaluator_delta_xy": [
+        -0.0582832196419382,
+        -0.014250133619359135
+      ]
+    }
+  ],
+  "id": "gen-1796512435-RFThUQJrTe4p3RzR0cHt",
+  "inference_s": 12.62018182897009,
+  "request_sha256": "35395562a182f5d1ff8294549ddc93afb624bc28e619434e5f7ad94b70d2cd0f",
+  "program": "import numpy as np\n\nopen_gripper()\n\n# 1. Grasp the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, red_grasp_quat)\n\n# 2. Place the red cube on the green cube\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\nred_place_pos = green_pos.copy()\nred_place_pos[2] = green_pos[2] + green_ext[2] / 2 + red_ext[2] / 2 + 0.01\n\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(red_place_pos, down_quat, z_approach=0.15)\nopen_gripper()\n\n# Lift gripper after placing\nlift_pos = red_place_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, down_quat)\n\n# Move home\nhome_pose()"
+}

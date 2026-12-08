@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 226,
+  "arm": "native",
+  "start": "fab15b6721384fe3c235e703a4a91498a9ec3ea27f801d756d0b25a55fc6f9b4",
+  "status": "finish",
+  "success": true,
+  "total_s": 39.32886598492041,
+  "measured_s": 39.32886598492041,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper fully before grasping\nopen_gripper()\n\n# Get the initial poses and bounding box extents of the cubes\npos_red, _, ext_red = get_object_pose(\"red cube\", return_bbox_extent=True)\npos_green, _, ext_green = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a valid grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube with a top-down approach and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the target position for the red cube's center\n# We want the red cube's bottom resting on the green cube's top surface.\ndesired_red_pos = np.array([\n    pos_green[0],\n    pos_green[1],\n    pos_green[2] + (ext_green[2] / 2.0) + (ext_red[2] / 2.0) + 0.01  # adding 1cm clearance for drop\n])\n\n# Compute the translation vector for the red cube\ndelta_translation = desired_red_pos - pos_red\n\n# Apply the exact same translation to the gripper's grasp position\n# This avoids needing to compute the offset between the object center and gripper center\nplace_pos = grasp_pos + delta_translation\n\n# Move to the placement position over the green cube, maintaining the grasp orientation\n# Use a higher z_approach to avoid sideways collisions with the green cube while approaching\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Return the robot to its safe home pose\nhome_pose()",
+  "initial_id": "gen-1796629431-s1DXs0yprB7LvBE6Ti32",
+  "turns": [
+    {
+      "request": "09b9bf39d6a54d02705dc53709600a1f93487cca692f3a8f972fdd39060d2179",
+      "stage": "initial",
+      "key": "initial-226",
+      "id": "gen-1796629431-s1DXs0yprB7LvBE6Ti32",
+      "seconds": 28.58594707911834
+    },
+    {
+      "request": "ef369c59d6d3f8960951bf8619d4a98116a972f28c3dd6c1fee258eee6a7b2db",
+      "stage": "automatic",
+      "key": "ordinary-226-native-turn-1",
+      "id": "gen-1796629466-veoIVwSNZuFH14mJXHjs",
+      "seconds": 3.328807355836034
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "08183c9f4da05eae5812b35ee1986138f99cabf1221f0ee4481cd35c163992ef"
+}

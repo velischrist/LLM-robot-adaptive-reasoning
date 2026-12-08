@@ -1,0 +1,23 @@
+{
+  "key": "stale-706-native-turn-1",
+  "sha256": "450fcd307b0f0b4dc961dd8c3587e89923dc4364d7da1ad15ca12a3cc5e8bcc7",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 32.39088357309811,
+  "reply": {
+    "id": "gen-1796676081-IecV1SKCH1jvnlRHp9UD",
+    "object": "chat.completion",
+    "created": 1796676081,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper\nopen_gripper()\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the position and bounding box of the green cube and red cube\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate the place position on top of the green cube\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n\n# Move to the place position with a top-down approach, maintaining grasp orientation\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Move up to avoid knocking the cube over when returning home\nretract_pos = place_pos.copy()\nretract_pos[2] += 0.1\ngoto_pose(retract_pos, grasp_quat)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

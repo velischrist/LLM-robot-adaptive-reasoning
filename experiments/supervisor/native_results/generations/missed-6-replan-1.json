@@ -1,0 +1,22 @@
+{
+  "body_sha256": "b7e292a6ee14e5c05f6f9053eaa053ad9c95690ef2e5646301c59f3dcc9a3431",
+  "camera_sha256": "ec63a3c4ad67627412f1f8f32b5c51ec6a05f6860f1eb3f94f26722850dd8bf5",
+  "effort": null,
+  "http_s": 51.90866515599191,
+  "reply": {
+    "id": "gen-1796506429-9rCwFf5AuFwMnygEtO74",
+    "object": "chat.completion",
+    "created": 1796506429,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# 1. Unstack the green cube\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\nopen_gripper()\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Move up\ngoto_pose(green_grasp_pos + np.array([0.0, 0.0, 0.15]), green_grasp_quat)\n\n# Place green cube safely on the table\ngreen_place_center = np.array([red_pos[0], red_pos[1] + 0.15, red_pos[2]])\ngreen_place_tcp = green_place_center + (green_grasp_pos - green_pos)\n\ngoto_pose(green_place_tcp + np.array([0.0, 0.0, 0.15]), green_grasp_quat)\ngoto_pose(green_place_tcp, green_grasp_quat, z_approach=0.1)\nopen_gripper()\ngoto_pose(green_place_tcp + np.array([0.0, 0.0, 0.15]), green_grasp_quat)\n\n# 2. Pick the red cube\nred_pos_new, _, _ = get_object_pose(\"red cube\")\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Move up\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\n\n# 3. Place red cube on top of the green cube\ngreen_pos_new, _, _ = get_object_pose(\"green cube\")\n# The center of the red cube should be placed one full cube height above the green cube's center\nred_place_center = np.array([green_pos_new[0], green_pos_new[1], green_pos_new[2] + green_ext[2]])\nred_place_tcp = red_place_center + (red_grasp_pos - red_pos_new)\n\ngoto_pose(red_place_tcp + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\ngoto_pose(red_place_tcp, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Move up and return home\ngoto_pose(red_place_tcp + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

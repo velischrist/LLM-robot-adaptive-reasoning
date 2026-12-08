@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-700-aligned-turn-5",
+  "sha256": "a784e6e48820271c5f76b41fb004882377489a8baaa952e1b4b37175da97a2ab",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 70.49274773709476,
+  "reply": {
+    "id": "gen-1796674961-GcJK1FFaCzzyf1Irlatn",
+    "object": "chat.completion",
+    "created": 1796674961,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to start\nopen_gripper()\n\n# Get the poses and extents of the cubes\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a valid grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube straight up to avoid collisions while moving\ngoto_pose(grasp_pos + np.array([0, 0, 0.15]), grasp_quat)\n\n# Calculate the exact grasp offset (vector from object center to end-effector)\n# We must use this for all X, Y, and Z dimensions because the grasp might be off-center\ngrasp_offset = grasp_pos - red_pos\n\n# Calculate target center position for the red cube\ntarget_red_center = np.copy(green_pos)\n# We want the red cube's center to be exactly on top of the green cube with a 1cm clearance drop\ntarget_red_center[2] = green_pos[2] + (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.01\n\n# The target end-effector position is the target red cube center plus the grasp offset\ntarget_ee_pos = target_red_center + grasp_offset\n\n# Move to the target placement position and release\ngoto_pose(target_ee_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Move the robot to a safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

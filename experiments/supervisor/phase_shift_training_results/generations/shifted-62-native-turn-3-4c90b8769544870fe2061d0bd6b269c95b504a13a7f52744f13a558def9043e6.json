@@ -1,0 +1,23 @@
+{
+  "key": "shifted-62-native-turn-3",
+  "sha256": "4c90b8769544870fe2061d0bd6b269c95b504a13a7f52744f13a558def9043e6",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 24.544329109834507,
+  "reply": {
+    "id": "gen-1796614329-shqA0JTrBf4lqteYXQ0X",
+    "object": "chat.completion",
+    "created": 1796614329,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Get exact object positions and bounding box extents\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the offset between the red cube's center and the sampled grasp position.\n# We need this to know where to move the gripper so the object lands centered on the green cube.\noffset = grasp_pos - red_pos\n\n# Pick up the red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Calculate the target placement position for the red cube (centered on top of the green cube)\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.005\n\n# Determine where the gripper needs to be to place the object at target_red_pos\ntarget_gripper_pos = target_red_pos + offset\n\n# Place the red cube\ngoto_pose(target_gripper_pos, grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

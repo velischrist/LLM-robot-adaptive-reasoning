@@ -1,0 +1,50 @@
+{
+  "case": "stale",
+  "seed": 222,
+  "arm": "native",
+  "start": "dec5ee818f73b83c5927621304a765e2b92d79cd7d16dc2932400dafe8a0137b",
+  "status": "finish",
+  "success": true,
+  "total_s": 100.7988410028629,
+  "measured_s": 62.44354063807987,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 38.355300364783034
+  },
+  "initial_program": "import numpy as np\n\n# Open gripper to prepare for grasping\nopen_gripper()\n\n# Get grasp pose for the red cube\npos_red, quat_red = sample_grasp_pose(\"red cube\")\n\n# Move to the grasp pose with top-down approach and grasp\ngoto_pose(pos_red, quat_red, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube to avoid collisions during horizontal movement\ngoto_pose(pos_red + np.array([0.0, 0.0, 0.15]), quat_red)\n\n# Get the target green cube pose and its bounding box to determine height\npos_green, _, bbox_green = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate placement position on top of the green cube\n# Adding the full Z extent of the green box to account for both object heights\nplace_pos = pos_green + np.array([0.0, 0.0, bbox_green[2]])\n\n# Standard downward orientation for placement\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Move to the placement position with approach and release\ngoto_pose(place_pos, place_quat, z_approach=0.1)\nopen_gripper()\n\n# Move back to home pose safely\nhome_pose()",
+  "initial_id": "gen-1796628397-1h8eF96ZgTYdmZd7gSpY",
+  "turns": [
+    {
+      "request": "22e63960474b13ea2745bd3b712afe8d6d7e50846976b6a83431c736d046cbcf",
+      "stage": "initial",
+      "key": "initial-222",
+      "id": "gen-1796628397-1h8eF96ZgTYdmZd7gSpY",
+      "seconds": 38.36305518588051
+    },
+    {
+      "request": "129ad0f8239943834b49c493ac96679d6b0b8f075f2be3a18edc9fd1ff45b935",
+      "stage": "automatic",
+      "key": "stale-222-native-turn-1",
+      "id": "gen-1796628465-TGftNb1njXM66LygcXvK",
+      "seconds": 18.714026380097494
+    },
+    {
+      "request": "95bd0b973d4917a381a550b775bf5274c2f80373240597cd35a612fe948fd4dc",
+      "stage": "automatic",
+      "key": "stale-222-native-turn-2",
+      "id": "gen-1796628491-Pnz9yGY2acF1mc8B0Xvj",
+      "seconds": 19.384531770134345
+    },
+    {
+      "request": "9fb5d19851c8ecac067bda09b0f38d71c2fdb287d9c81ecd29622ef301ff49c0",
+      "stage": "automatic",
+      "key": "stale-222-native-turn-3",
+      "id": "gen-1796628517-a4PfywkzzTOjIYk19ui8",
+      "seconds": 3.8595974270720035
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "fc9f0414858baba1ecdb7f88d4deb1a39579c4485d7f2c6daf75b095c4519378"
+}

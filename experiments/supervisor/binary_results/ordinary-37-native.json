@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 37,
+  "arm": "native",
+  "start": "a8fb03a293f18a586299c6b4bd4f3938d8ea8919a0b9da3aa97655805fce567c",
+  "status": "finish",
+  "success": true,
+  "total_s": 40.86992951226421,
+  "measured_s": 12.067129130940884,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 28.802800381323323
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the positions and extents of the green and red cubes\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate target placement position\n# The placement height should be the top of the green cube plus half of the red cube's height\ntarget_pos = np.copy(green_pos)\ntarget_pos[2] += (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.005\n\n# Move to the calculated position above the green cube and drop it\ngoto_pose(target_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()",
+  "initial_id": "gen-1796597619-RrL7I7g2Gw0s0w1AIp2t",
+  "turns": [
+    {
+      "request": "7106bf222434183ed63f8724f41a8aefa3d5225d7edea46145056b80dcb2afe5",
+      "stage": "initial",
+      "key": "initial-37",
+      "id": "gen-1796597619-RrL7I7g2Gw0s0w1AIp2t",
+      "seconds": 28.81429973919876
+    },
+    {
+      "request": "11cb0c1a3101787ddd21f039d3d3387d300601874f4eb0da2ae4b80911bbea33",
+      "stage": "automatic",
+      "key": "ordinary-37-native-turn-1",
+      "id": "gen-1796597750-Yb0SWUHoXIpXrfam9Jc2",
+      "seconds": 5.495940997963771
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "eda347645f7eadacf456807937730becc16528bf30c6a77aed003c658da1eae3"
+}

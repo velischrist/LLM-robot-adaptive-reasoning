@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 5 · Robot replays</title>
+<style>
+  :root { color-scheme: dark; font-family: "Inter", system-ui, sans-serif; background: #10191f; color: #eef4f7; }
+  body { max-width: 1060px; margin: auto; padding: 1.25rem clamp(.8rem, 3vw, 2rem); }
+  h1 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 .45rem; }
+  p { color: #bed0da; line-height: 1.45; }
+  form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin: 1rem 0; }
+  label { display: grid; gap: .35rem; }
+  select { padding: .5rem; font: inherit; background: #20333e; color: inherit; border: 1px solid #6c8897; border-radius: .25rem; }
+  video { display: block; width: 100%; max-height: 72vh; background: #000; }
+  a { color: #a7dbfd; }
+</style>
+<main>
+  <h1>Quick Fix and native CaP-X Replan</h1>
+  <p>Each clip pairs two saved programs from the same checkpoint. Watch the gripper lift, then look for the pause where the supervisor intervenes. The clips skip model waits and display the original measured times.</p>
+  <form>
+    <label>Checkpoint
+      <select id="scenario">
+        <option value="missed">Missed grasp</option>
+        <option value="stale">Shifted placement</option>
+      </select>
+    </label>
+    <label>Training layout
+      <select id="layout"><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+    </label>
+    <label>Attempt
+      <select id="attempt"><option>1</option><option>2</option></select>
+    </label>
+  </form>
+  <video controls playsinline preload="metadata" src="missed-4-attempt-1.mp4" aria-label="Side-by-side robot replay"></video>
+  <p><a id="direct" href="missed-4-attempt-1.mp4">Open this MP4</a></p>
+</main>
+<script>
+  const form = document.querySelector("form");
+  const player = document.querySelector("video");
+  form.addEventListener("change", () => {
+    const clip = [form.querySelector("#scenario").value, form.querySelector("#layout").value,
+                  "attempt", form.querySelector("#attempt").value].join("-") + ".mp4";
+    player.src = clip;
+    document.querySelector("#direct").href = clip;
+  });
+</script>
+</html>

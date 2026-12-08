@@ -1,0 +1,23 @@
+{
+  "key": "stale-203-qmdp-turn-4",
+  "sha256": "cfcc36db1f53fb181915ac9259fa63ecc710cd25928a2bc602c74e70c0cc36d8",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 119.42488311580382,
+  "reply": {
+    "id": "gen-1796611404-pZgxoq9lhvc7ovjI6aH8",
+    "object": "chat.completion",
+    "created": 1796611404,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# The robot is currently holding the red cube.\n# We reuse the grasp quaternion and tcp_offset from the previous run's stdout.\ngrasp_quat = np.array([-0.02712856, 0.57768326, -0.8147204, 0.04215214])\ntcp_offset = np.array([-0.01005969, 0.01197228, -0.0156666])\n\n# Get green cube position and bounding boxes\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate target position for the red cube\ntarget_red_pos = np.copy(green_pos)\n# Using max extent to avoid collisions if cubes are rotated\ntarget_red_pos[2] = green_pos[2] + np.max(green_bbox)/2 + np.max(red_bbox)/2 + 0.01\n\n# Calculate target TCP position\ntarget_tcp_pos = target_red_pos + tcp_offset\n\n# Move to a clearance point directly above the target placement\ngoto_pose(target_tcp_pos + np.array([0.0, 0.0, 0.1]), grasp_quat)\n\n# Lower down to the placement pose\ngoto_pose(target_tcp_pos, grasp_quat)\n\n# Release the cube\nopen_gripper()\n\n# Move back up to clear the placement site safely\ngoto_pose(target_tcp_pos + np.array([0.0, 0.0, 0.15]), grasp_quat)\n\n# Return to safe home position\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

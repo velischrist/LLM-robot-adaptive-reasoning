@@ -1,0 +1,23 @@
+{
+  "key": "stale-221-fitted_q-turn-4",
+  "sha256": "2970678623d8286ae8f4d0305aa60a2d9a7a6598b1da4e6c8ac83d5a3b4db814",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 62.05514604691416,
+  "reply": {
+    "id": "gen-1796633002-Wi8tHECEfHJ72wEC4Lka",
+    "object": "chat.completion",
+    "created": 1796633002,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get current poses of the cubes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a reliable grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the grasp pose with a top-down approach and grasp the red cube\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube high enough to avoid any collisions during movement\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, red_grasp_quat)\n\n# Calculate the offset from the red cube's center to the grasp position\n# This offset remains constant in world frame as long as we keep the same gripper orientation\noffset = red_grasp_pos - red_pos\n\n# Calculate the target position for the red cube's center\n# We align it exactly with the green cube's XY center\ntarget_red_pos = green_pos.copy()\n# Calculate target Z so the red cube rests perfectly on top of the green cube\n# Added a 1.5cm buffer to let it drop slightly and settle\ntarget_red_pos[2] = green_pos[2] + (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.015\n\n# Calculate the final TCP placement position\nplacement_pos = target_red_pos + offset\n\n# Move to the placement position with an approach\ngoto_pose(placement_pos, red_grasp_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube on top of the green cube\nopen_gripper()\n\n# Move the arm to a safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

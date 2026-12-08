@@ -1,0 +1,23 @@
+{
+  "key": "shifted-62-first-turn-6",
+  "sha256": "651d48ff8c97750ff100fc184bdac0911955e514bfd7b2490dc10effc641532d",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 26.858982445904985,
+  "reply": {
+    "id": "gen-1796614696-xy6q4moydh1i4b2xZI3h",
+    "object": "chat.completion",
+    "created": 1796614696,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get the initial positions of the cubes before the robot moves and potentially occludes them\nred_pos, _, _ = get_object_pose(\"red cube\")\ngreen_pos, _, _ = get_object_pose(\"green cube\")\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# The grasp_pos is the target for the TCP (gripper), not the object center. \n# We calculate the offset between the TCP and the object center to accurately place the object later.\noffset = grasp_pos - red_pos\n\n# Pick up the red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# We want the center of the red cube to be directly above the center of the green cube.\n# Standard cube size is ~0.04m, so adding 0.045m to the Z axis gives a 5mm drop clearance.\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += 0.045\n\n# Apply the previously calculated offset to find the corresponding TCP placement pose\ntarget_tcp_pos = target_red_pos + offset\n\n# Place the red cube\ngoto_pose(target_tcp_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Return home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

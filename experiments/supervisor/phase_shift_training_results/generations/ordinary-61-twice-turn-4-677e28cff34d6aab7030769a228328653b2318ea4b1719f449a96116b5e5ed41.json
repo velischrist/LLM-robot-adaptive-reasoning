@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-61-twice-turn-4",
+  "sha256": "677e28cff34d6aab7030769a228328653b2318ea4b1719f449a96116b5e5ed41",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 17.39719667308964,
+  "reply": {
+    "id": "gen-1796613547-ZGmPdz3tWtnwMzmpqpPx",
+    "object": "chat.completion",
+    "created": 1796613547,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Make sure gripper is open\nopen_gripper()\n\n# Get grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube up\nlift_pos = red_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, red_quat)\n\n# Get pose and extent of the green and red cubes to calculate accurate placement height\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate placement position \n# We want the bottom of the red cube to touch the top of the green cube.\n# The TCP is roughly at the center of the red cube.\nplace_pos = green_pos.copy()\nplace_pos[2] = green_pos[2] + (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.005  # Add 5mm margin\n\n# Move to the placement position with approach\ngoto_pose(place_pos, red_quat, z_approach=0.1)\n\n# Release the red cube\nopen_gripper()\n\n# Lift gripper slightly straight up to avoid knocking the cube over\nplace_lift_pos = place_pos.copy()\nplace_lift_pos[2] += 0.1\ngoto_pose(place_lift_pos, red_quat)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

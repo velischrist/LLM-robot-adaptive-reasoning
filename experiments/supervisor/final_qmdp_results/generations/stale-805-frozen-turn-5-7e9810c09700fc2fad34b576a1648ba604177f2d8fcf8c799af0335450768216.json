@@ -1,0 +1,23 @@
+{
+  "key": "stale-805-frozen-turn-5",
+  "sha256": "7e9810c09700fc2fad34b576a1648ba604177f2d8fcf8c799af0335450768216",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 136.24924305896275,
+  "reply": {
+    "id": "gen-1796679590-yePxU877krVqigWOWkE3",
+    "object": "chat.completion",
+    "created": 1796679590,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# 1. Open gripper to ensure it's ready for grasping\nopen_gripper()\n\n# 2. Get initial poses of the objects\nred_pos, _, red_bbox = get_object_pose('red cube', return_bbox_extent=True)\n\n# 3. Sample grasp for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose('red cube')\n\n# Ensure the grasp position doesn't cause the gripper to smash into the table.\n# We set a minimum Z limit slightly above the table surface.\ntable_z = red_pos[2] - red_bbox[2] / 2.0\nif grasp_pos[2] < table_z + 0.01:\n    grasp_pos[2] = table_z + 0.01\n\n# 4. Move to grasp position and close gripper\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# 5. Lift the red cube safely\nlift_pos = grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, grasp_quat)\n\n# 6. Get green cube pose after grasping to ensure accurate placement\ngreen_pos, _, green_bbox = get_object_pose('green cube', return_bbox_extent=True)\n\n# 7. Calculate placement target\ndrop_margin = 0.01  # Drop from 1cm above to avoid collisions during placement\ntarget_red_center = green_pos.copy()\ntarget_red_center[2] = green_pos[2] + green_bbox[2] / 2.0 + red_bbox[2] / 2.0 + drop_margin\n\n# The vector offset from the red cube's center to the TCP\ntcp_offset = grasp_pos - red_pos\n\n# Final TCP position for placement\nplace_pos = target_red_center + tcp_offset\n\n# 8. Move to placement position and release\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# 9. Retreat arm vertically to avoid knocking the stack\nretreat_pos = place_pos.copy()\nretreat_pos[2] += 0.15\ngoto_pose(retreat_pos, grasp_quat)\n\n# 10. Return home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

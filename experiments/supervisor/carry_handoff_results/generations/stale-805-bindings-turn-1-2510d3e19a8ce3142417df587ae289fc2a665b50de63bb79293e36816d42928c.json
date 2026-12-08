@@ -1,0 +1,23 @@
+{
+  "key": "stale-805-bindings-turn-1",
+  "sha256": "2510d3e19a8ce3142417df587ae289fc2a665b50de63bb79293e36816d42928c",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 41.18826810293831,
+  "reply": {
+    "id": "gen-1796687705-oTB2T195DAuEJtorcC4x",
+    "object": "chat.completion",
+    "created": 1796687705,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\nnew_red_pos, _, _ = get_object_pose('red cube')\n\nwhile new_red_pos[2] <= red_obj_pos[2] + 0.05:\n    open_gripper()\n    red_obj_pos, _, _ = get_object_pose('red cube')\n    red_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\n    goto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\n    close_gripper()\n    goto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n    tcp_z_offset = red_grasp_pos[2] - (red_obj_pos[2] - red_bbox[2] / 2)\n    new_red_pos, _, _ = get_object_pose('red cube')\n\ngreen_pos_fresh, _, _ = get_object_pose('green cube')\nif abs(green_pos_fresh[2] - green_obj_pos[2]) > green_bbox[2] / 2:\n    home_pose()\n    green_pos_fresh, _, _ = get_object_pose('green cube')\n\nplace_pos = green_pos_fresh.copy()\nplace_pos[2] = green_pos_fresh[2] + green_bbox[2] / 2 + tcp_z_offset + 0.005\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

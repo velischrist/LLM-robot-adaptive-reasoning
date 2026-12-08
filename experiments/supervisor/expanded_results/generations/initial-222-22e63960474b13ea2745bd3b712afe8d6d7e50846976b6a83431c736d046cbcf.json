@@ -1,0 +1,23 @@
+{
+  "key": "initial-222",
+  "sha256": "22e63960474b13ea2745bd3b712afe8d6d7e50846976b6a83431c736d046cbcf",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 38.36305518588051,
+  "reply": {
+    "id": "gen-1796628397-1h8eF96ZgTYdmZd7gSpY",
+    "object": "chat.completion",
+    "created": 1796628397,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "import numpy as np\n\n# Open gripper to prepare for grasping\nopen_gripper()\n\n# Get grasp pose for the red cube\npos_red, quat_red = sample_grasp_pose(\"red cube\")\n\n# Move to the grasp pose with top-down approach and grasp\ngoto_pose(pos_red, quat_red, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube to avoid collisions during horizontal movement\ngoto_pose(pos_red + np.array([0.0, 0.0, 0.15]), quat_red)\n\n# Get the target green cube pose and its bounding box to determine height\npos_green, _, bbox_green = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate placement position on top of the green cube\n# Adding the full Z extent of the green box to account for both object heights\nplace_pos = pos_green + np.array([0.0, 0.0, bbox_green[2]])\n\n# Standard downward orientation for placement\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Move to the placement position with approach and release\ngoto_pose(place_pos, place_quat, z_approach=0.1)\nopen_gripper()\n\n# Move back to home pose safely\nhome_pose()"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "stale-13-rule-d4-replan-r1-turn-5",
+  "sha256": "4ec72aca2f35e548b3f2efd5ae7562e3650a0bef589f8c7e2be56983f2d50711",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 37.583456274122,
+  "reply": {
+    "id": "gen-1796592011-zNnzRAYDDucZRwevwHlP",
+    "object": "chat.completion",
+    "created": 1796592011,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Make sure gripper is open\nopen_gripper()\nhome_pose()\n\n# Get poses\nred_pos, _, _ = get_object_pose(\"red cube\")\ngreen_pos, _, _ = get_object_pose(\"green cube\")\n\n# Use a purely vertical top-down grasp to avoid grasping the green cube\ntop_down_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Grasp the red cube directly from its center\ngoto_pose(red_pos, top_down_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift straight up to avoid knocking the green cube\nlift_pos = np.copy(red_pos)\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, top_down_quat)\n\n# Calculate placement position over the green cube\nplace_pos = np.copy(green_pos)\n# Place position is green center + green half height (~0.02) + red half height (~0.02) + slight clearance\nplace_pos[2] = green_pos[2] + 0.045\n\n# Approach and place\ngoto_pose(place_pos, top_down_quat, z_approach=0.15)\nopen_gripper()\n\n# Move back to safe pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

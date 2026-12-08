@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "2fb270e59dbb4965f06584880a1db13cc0eb3ec3eb0552ac47485e0b1a4856b9",
+  "effort": "low",
+  "program": "```python\nimport numpy as np\n\n# Unstack the green cube from the red cube to avoid dropping it\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# 1. Grasp the green cube\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\nopen_gripper()\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# 2. Place the green cube on the table\ntable_z = red_pos[2] - red_ext[2]/2 + green_ext[2]/2\nsafe_place_pos = np.array([green_pos[0], green_pos[1] + 0.15, table_z])\nquat_down = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(safe_place_pos, quat_down, z_approach=0.1)\nopen_gripper()\n\n# 3. Grasp the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# 4. Place the red cube on top of the green cube\ngreen_new_pos, _, green_new_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\ntarget_place_pos = green_new_pos.copy()\ntarget_place_pos[2] += green_new_ext[2] / 2 + red_ext[2] / 2\ngoto_pose(target_place_pos, quat_down, z_approach=0.1)\nopen_gripper()\n\nhome_pose()\n```",
+  "response_id": "gen-1796501517-KrK129WITMcLgIXmg6bI",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 15.339363483013585
+}

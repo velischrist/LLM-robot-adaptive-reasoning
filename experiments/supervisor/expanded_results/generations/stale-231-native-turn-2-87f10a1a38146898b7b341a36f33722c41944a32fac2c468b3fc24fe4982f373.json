@@ -1,0 +1,23 @@
+{
+  "key": "stale-231-native-turn-2",
+  "sha256": "87f10a1a38146898b7b341a36f33722c41944a32fac2c468b3fc24fe4982f373",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 43.75031679496169,
+  "reply": {
+    "id": "gen-1796631012-MK1a73mq900QzWxZ2qmF",
+    "object": "chat.completion",
+    "created": 1796631012,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open before grasping\nopen_gripper()\n\n# Sample a grasp pose for the red cube\nred_cube_pos, red_cube_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and grasp it\ngoto_pose(red_cube_pos, red_cube_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose of the green cube and red cube to calculate precise stacking height\ngreen_cube_pos, green_cube_quat, green_cube_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_cube_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate place position: center of the green cube + half heights of both cubes + small clearance\nplace_pos = green_cube_pos.copy()\nplace_pos[2] += (green_cube_bbox[2] / 2.0 + red_cube_bbox[2] / 2.0 + 0.005)\n\n# Move to the place position\ngoto_pose(place_pos, np.array([0, 0, 1, 0]), z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

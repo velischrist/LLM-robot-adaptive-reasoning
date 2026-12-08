@@ -1,0 +1,23 @@
+{
+  "key": "stale-804-refit-turn-4",
+  "sha256": "5b02228f04473b47920b6e249e57e5dbb231472533af4fdd19874e390886214a",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 34.79391726478934,
+  "reply": {
+    "id": "gen-1796678571-iBQ0LK5R37ShFLPMfCC0",
+    "object": "chat.completion",
+    "created": 1796678571,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get the current poses and bounding boxes of the red and green cubes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the target position for the red cube (on top of the green cube)\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] = green_pos[2] + green_bbox[2]/2 + red_bbox[2]/2 + 0.005 # Add 5mm clearance\n\n# Calculate the target gripper position based on the required displacement of the red cube\ndisplacement = target_red_pos - red_pos\ntarget_gripper_pos = grasp_pos + displacement\n\n# Move to the placement position and release the red cube\ngoto_pose(target_gripper_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Move strictly upwards to avoid knocking the placed cube when retreating\ngoto_pose(target_gripper_pos + np.array([0.0, 0.0, 0.15]), grasp_quat)\n\n# Return to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

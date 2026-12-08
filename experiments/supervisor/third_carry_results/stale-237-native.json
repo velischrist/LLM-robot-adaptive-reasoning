@@ -1,0 +1,36 @@
+{
+  "case": "stale",
+  "seed": 237,
+  "arm": "native",
+  "start": "27155b1a0c2f3c54721c82fcee241453f78b11e2c81b4f391afe8c70fd5443be",
+  "status": "finish",
+  "success": true,
+  "total_s": 32.7121966779232,
+  "measured_s": 32.7121966779232,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Sample grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose('red cube')\n\n# Move to the red cube and pick it up\nopen_gripper()\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose of the green cube to determine the placement position\ngreen_pos, _, green_ext = get_object_pose('green cube', return_bbox_extent=True)\n\n# Calculate placement position on top of the green cube\nplace_pos = green_pos.copy()\n# The top of the green cube is green_pos[2] + green_ext[2] / 2\n# Adding another half-extent for the red cube puts its center at green_pos[2] + green_ext[2]\n# We add a small offset (0.01) to safely drop it\nplace_pos[2] += green_ext[2] + 0.01\n\n# Place the red cube\ngoto_pose(place_pos, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.1)\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+  "initial_id": "gen-1796670659-1xDDzgTxSI835ev27erR",
+  "turns": [
+    {
+      "request": "70fb089767bfd132d1e836d4fb10030cc525a1927a4e2d5aa512e7bfa6e115b3",
+      "stage": "initial",
+      "key": "initial-237",
+      "id": "gen-1796670659-1xDDzgTxSI835ev27erR",
+      "seconds": 23.367271343944594
+    },
+    {
+      "request": "95dd78dc41b5967645c1e677e5e26e0a04ef01530a88d3c670227b27d03ba5d2",
+      "stage": "automatic",
+      "key": "stale-237-native-turn-1",
+      "id": "gen-1796670689-JBOXyu6pICcYA5H62hok",
+      "seconds": 2.984661597991362
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "40e98c99b7a3511de1296d46c57378d8d5ebc07a3a8366d4585a16cc7802a6e6"
+}

@@ -1,0 +1,23 @@
+{
+  "key": "stale-52-probe-turn-4",
+  "sha256": "6037661c83228d45e0530b789e4e330d64f5429cf2695390300c7a677a63bd76",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 17.577481721993536,
+  "reply": {
+    "id": "gen-1796670022-o2aXirUYOmlOVlmIccVd",
+    "object": "chat.completion",
+    "created": 1796670022,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get current object positions and extents\npos_red, _, extent_red = get_object_pose(\"red cube\", return_bbox_extent=True)\npos_green, _, extent_green = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and pick it up\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the offset between the grasp pose and the red cube's center\noffset = grasp_pos - pos_red\n\n# Calculate target placement position\ntarget_place_pos = np.copy(pos_green)\ntarget_place_pos[0] += offset[0]\ntarget_place_pos[1] += offset[1]\n# The Z height is green center + half green height + half red height + Z offset + small clearance\ntarget_place_pos[2] = pos_green[2] + (extent_green[2] / 2.0) + (extent_red[2] / 2.0) + offset[2] + 0.005\n\n# Go to placement position and release the red cube\ngoto_pose(target_place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Return to safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-232-fitted_q-turn-3",
+  "sha256": "1b95fd369fc10b54ac353b1d1cd2ca68b9054b37905884b44a3450969c8e3f09",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 71.392077076016,
+  "reply": {
+    "id": "gen-1796634386-3eQWR2gMIeiw218ePqNd",
+    "object": "chat.completion",
+    "created": 1796634386,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get poses and bounding boxes of the cubes\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate target placement position for the red cube's center\nplace_pos = green_pos.copy()\n# Top of the green cube + half height of the red cube + 2cm clearance for safe dropping\nplace_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.02\n\n# Standard top-down orientation\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Move to a safe hover position above the green cube\nhover_pos = place_pos + np.array([0.0, 0.0, 0.15])\ngoto_pose(hover_pos, place_quat)\n\n# Lower the red cube to the placement position\ngoto_pose(place_pos, place_quat)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Move the gripper back up to avoid collisions\ngoto_pose(hover_pos, place_quat)\n\n# Return to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

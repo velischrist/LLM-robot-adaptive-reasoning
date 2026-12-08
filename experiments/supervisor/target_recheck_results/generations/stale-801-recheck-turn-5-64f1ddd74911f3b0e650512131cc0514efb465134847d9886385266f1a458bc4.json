@@ -1,0 +1,23 @@
+{
+  "key": "stale-801-recheck-turn-5",
+  "sha256": "64f1ddd74911f3b0e650512131cc0514efb465134847d9886385266f1a458bc4",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 65.85203676717356,
+  "reply": {
+    "id": "gen-1796684657-1tUPC0MBEX1PettzWZ1y",
+    "object": "chat.completion",
+    "created": 1796684657,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get current object poses\nred_pos, _, _ = get_object_pose(\"red cube\")\ngreen_pos, _, _ = get_object_pose(\"green cube\")\n\n# Sample grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube straight up to avoid collisions\ngoto_pose(grasp_pos + np.array([0.0, 0.0, 0.1]), grasp_quat)\n\n# Calculate the TCP offset relative to the red cube's center\ntcp_offset = grasp_pos - red_pos\n\n# Calculate target placement position for the red cube\ntarget_place = np.copy(green_pos)\n# Assuming standard cube sizes of ~5cm, the center-to-center Z distance when stacked is ~5cm.\n# We add 0.052m to the green cube's Z position to place the red cube on top with a tiny drop clearance.\ntarget_place[2] = green_pos[2] + 0.052\n\n# Calculate the required TCP position to achieve the target placement\ntarget_tcp = target_place + tcp_offset\n\n# Approach and place the red cube\ngoto_pose(target_tcp, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Move the gripper straight up after releasing\ngoto_pose(target_tcp + np.array([0.0, 0.0, 0.1]), grasp_quat)\n\n# Return to safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

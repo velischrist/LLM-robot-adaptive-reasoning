@@ -1,0 +1,23 @@
+{
+  "key": "stale-13-rule-d4-continue-turn-3",
+  "sha256": "e68d94e30cb32e6d7337a8d4a062735056868e3aa10d1d5d5526e3f626d1ff0b",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 12.050966412061825,
+  "reply": {
+    "id": "gen-1796520183-aprR1PhbeRNVBENsj94o",
+    "object": "chat.completion",
+    "created": 1796520183,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open\nopen_gripper()\n\n# Get grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and bounding box of the green cube\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Get the bounding box of the red cube to know its height\n_, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate the placement position on top of the green cube\nplace_pos = np.copy(green_pos)\n# Place position height: center of green cube + half height of green cube + half height of red cube + small clearance\nplace_pos[2] = green_pos[2] + (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n\n# Go to the placement position with a top-down approach\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(place_pos, down_quat, z_approach=0.1)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to a safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

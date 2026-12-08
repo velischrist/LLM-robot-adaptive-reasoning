@@ -1,0 +1,48 @@
+{
+  "draw": 2,
+  "seed": 238,
+  "case": "stale",
+  "original_sha256": "b12af4216af6b30446a65e99f3555dcfbcf2847ba5cb6ccd0e4a5eef900ce81b",
+  "decision": 5,
+  "revised_sha256": "7002dec8160886b80fa109afa2580132d9500d0396c752ba6dca96837eaef3ff",
+  "response_id": "gen-1796680838-aZ7yRo6WGKvNSw8J9kDg",
+  "response_seconds": 46.81443704594858,
+  "raw_reply": "REGENERATE\n```python\nimport numpy as np\n\n# Re-fetch the green cube pose\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Past locations from stdout\nred_pos = np.array([ 0.51231276,  0.04249732, -0.0949495 ])\nred_ext = np.array([0.0610804,  0.05060842, 0.03687229])\ngrasp_pos = np.array([ 0.50254528,  0.04162149, -0.1065798 ])\ngrasp_quat = np.array([-0.07085775,  0.11264147,  0.98851101, -0.0716729 ])\n\n# Calculate grasp offset relative to the red cube center\noffset = grasp_pos - red_pos\n\n# Calculate target position for the red cube (above the green cube with a small 5mm clearance)\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_ext[2] / 2) + (red_ext[2] / 2) + 0.005\n\n# Calculate the target gripper position by applying the offset\ntarget_gripper_pos = target_red_pos + offset\n\n# Move to place pose, release, and return to home\ngoto_pose(target_gripper_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\nhome_pose()\n```",
+  "parsed": "regenerate",
+  "first_line": "REGENERATE",
+  "carry": {
+    "index": 4,
+    "symbol": 1,
+    "step": 156,
+    "state": "a7cb69547955966ce33cecddacd4527621e2325d605a554dacdb26805179d92d",
+    "image": "ad85bf6e30ba441d0bed257de87939b30bf8747c494915bcdde83f236b5b2083",
+    "pending": {
+      "tool": "goto_pose",
+      "present": true,
+      "pose_args_valid": true,
+      "xyz": [
+        0.5277566077498657,
+        -0.05013527740786554,
+        -0.05624029065091864
+      ],
+      "wxyz": [
+        -0.07085774901449879,
+        0.11264147267110292,
+        0.988511013196183,
+        -0.0716728967446291
+      ],
+      "z_approach": 0.1
+    },
+    "counts": {
+      "perception": 3,
+      "turns": 1
+    }
+  },
+  "endpoint": "next_native_feedback",
+  "stacked": true,
+  "exit_reason": "program ended",
+  "stdout": "Object position for green cube: [ 0.48090599 -0.04874441 -0.08764535]\nObject quaternion wxyz for green cube: [-0.66966092  0.31771045 -0.20179017  0.64023046]\nObject extent for green cube: [0.06781858 0.07638076 0.05868206]\n",
+  "stderr": "",
+  "executed_program": "import numpy as np\n\n# Re-fetch the green cube pose\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Past locations from stdout\nred_pos = np.array([ 0.51231276,  0.04249732, -0.0949495 ])\nred_ext = np.array([0.0610804,  0.05060842, 0.03687229])\ngrasp_pos = np.array([ 0.50254528,  0.04162149, -0.1065798 ])\ngrasp_quat = np.array([-0.07085775,  0.11264147,  0.98851101, -0.0716729 ])\n\n# Calculate grasp offset relative to the red cube center\noffset = grasp_pos - red_pos\n\n# Calculate target position for the red cube (above the green cube with a small 5mm clearance)\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_ext[2] / 2) + (red_ext[2] / 2) + 0.005\n\n# Calculate the target gripper position by applying the offset\ntarget_gripper_pos = target_red_pos + offset\n\n# Move to place pose, release, and return to home\ngoto_pose(target_gripper_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\nhome_pose()",
+  "end_sim_step": 322
+}

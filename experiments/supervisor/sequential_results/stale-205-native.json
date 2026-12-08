@@ -1,0 +1,43 @@
+{
+  "case": "stale",
+  "seed": 205,
+  "arm": "native",
+  "start": "1e5a061039e34a0762d47ccc70e41a82b4e30e37a859243abea0df69eaf47e04",
+  "status": "finish",
+  "success": true,
+  "total_s": 154.5104688568972,
+  "measured_s": 154.5104688568972,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get poses and bounding box extents for the objects\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Calculate the target placement position on top of the green cube\nplace_pos = green_pos.copy()\n# Target Z = green cube center Z + half green height + half red height + TCP offset + small drop offset\nplace_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + (grasp_pos[2] - red_pos[2]) + 0.005\n\n# Approach the placement position and release\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Move the robot safely back to home pose\nhome_pose()",
+  "initial_id": "gen-1796611812-JTGyfVEGZfkfsmPBPBsb",
+  "turns": [
+    {
+      "request": "a16f39ae4d03f8f2453e938a1025063e7f57ba40f39a6becbe8b9779155ae7f3",
+      "stage": "initial",
+      "key": "initial-205",
+      "id": "gen-1796611812-JTGyfVEGZfkfsmPBPBsb",
+      "seconds": 26.385662676068023
+    },
+    {
+      "request": "a0a82a76abaadaf8dd762c64abf68a6ff4520b97f66f4e433742fd9fd691df66",
+      "stage": "automatic",
+      "key": "stale-205-native-turn-1",
+      "id": "gen-1796611847-FZfwxO5nmeUGkF3TWBLx",
+      "seconds": 108.26701598311774
+    },
+    {
+      "request": "3772d0b3b9ff54a888392aefc70fb2abb0244be09ff84598b454be276f4639bf",
+      "stage": "automatic",
+      "key": "stale-205-native-turn-2",
+      "id": "gen-1796611964-F8Jk6b0OaVaYupQyfeGu",
+      "seconds": 3.0410591431427747
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "3645a69a1cc038f2c0ae5e6cf8f036c8842b2871b21fcb8c3df65d1f59532d05"
+}

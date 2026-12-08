@@ -1,0 +1,23 @@
+{
+  "key": "stale-805-frozen-turn-2",
+  "sha256": "2177e582c9723eaba7403c1e5d42a4e1693efc67f62831dba7ee041284cc8432",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 14.113031422020867,
+  "reply": {
+    "id": "gen-1796679485-QBbsKrOKFxNhCBWMaP3X",
+    "object": "chat.completion",
+    "created": 1796679485,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to prepare\nopen_gripper()\n\n# Get poses and bounding boxes\nred_obj_pos, _, red_bbox = get_object_pose('red cube', return_bbox_extent=True)\ngreen_obj_pos, _, green_bbox = get_object_pose('green cube', return_bbox_extent=True)\n\n# Sample grasp pose\nred_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\n\n# Move to grasp pose with approach\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate place position\n# Target position for the center of the red cube on top of the green cube\ntarget_red_pos = green_obj_pos.copy()\ntarget_red_pos[2] = green_obj_pos[2] + (green_bbox[2] / 2) + (red_bbox[2] / 2) + 0.002\n\n# The relative offset from the red cube's center to the grasp TCP\n# Since the robot maintains the same orientation (red_grasp_quat), this offset remains constant in the world frame.\ntcp_offset = red_grasp_pos - red_obj_pos\n\n# Calculate final TCP position for placement\nplace_pos = target_red_pos + tcp_offset\n\n# Move to placement pose with approach\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\n\n# Release the red cube\nopen_gripper()\n\n# Retreat slightly to avoid knocking over the stack\npost_place_pos = place_pos.copy()\npost_place_pos[2] += 0.1\ngoto_pose(post_place_pos, red_grasp_quat)\n\n# Move back to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

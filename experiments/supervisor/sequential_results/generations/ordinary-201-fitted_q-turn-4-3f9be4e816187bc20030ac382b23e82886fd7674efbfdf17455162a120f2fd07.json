@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-201-fitted_q-turn-4",
+  "sha256": "3f9be4e816187bc20030ac382b23e82886fd7674efbfdf17455162a120f2fd07",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 27.58181134890765,
+  "reply": {
+    "id": "gen-1796609470-hN4lRAigil0OT1a8VYdV",
+    "object": "chat.completion",
+    "created": 1796609470,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to ensure it is ready to grasp and reset any previous state\nopen_gripper()\n\n# Sample grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get poses and bounding box extents for both cubes to calculate stack height\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate placement position on top of the green cube\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005  # 5mm offset to avoid harsh collision\n\n# Move to the placement position with a straight-down gripper orientation\ngoto_pose(place_pos, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Move the robot to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

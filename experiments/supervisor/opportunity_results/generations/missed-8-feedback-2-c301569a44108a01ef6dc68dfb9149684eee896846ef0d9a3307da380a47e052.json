@@ -1,0 +1,23 @@
+{
+  "key": "missed-8-feedback-2",
+  "sha256": "c301569a44108a01ef6dc68dfb9149684eee896846ef0d9a3307da380a47e052",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 22.627513906219974,
+  "reply": {
+    "id": "gen-1796511159-rGf80VWkwDImtfYXbQzQ",
+    "object": "chat.completion",
+    "created": 1796511159,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get poses and extents of the cubes\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Grasp the red cube\nopen_gripper()\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the target position for the red cube to be stacked on top of the green cube\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_ext[2] / 2.0 + red_ext[2] / 2.0)\n\n# Calculate the target gripper position by applying the grasp offset\ngripper_offset = red_grasp_pos - red_pos\nplace_gripper_pos = target_red_pos + gripper_offset\n\n# Place the red cube\ngoto_pose(place_gripper_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Retract the gripper\ngoto_pose(place_gripper_pos + np.array([0, 0, 0.1]), red_grasp_quat)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

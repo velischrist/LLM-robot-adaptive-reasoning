@@ -1,0 +1,23 @@
+{
+  "key": "initial-12",
+  "sha256": "15819f52b9666ae5bf0f90e32876c6d21881ded4ca50b82773008ea6d5cb8f11",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 22.735882628010586,
+  "reply": {
+    "id": "gen-1796517966-CqH7oM7gssC6O1raMCVq",
+    "object": "chat.completion",
+    "created": 1796517966,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```python\nimport numpy as np\n\n# Get grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the poses and bounding boxes of both cubes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the placement position\n# The target position for the red cube is on top of the green cube\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += green_bbox[2] / 2.0 + red_bbox[2] / 2.0\n\n# Calculate the target TCP position by applying the grasp offset\ngrasp_offset = grasp_pos - red_pos\ntarget_tcp_pos = target_red_pos + grasp_offset\n\n# Move to the placement position\ngoto_pose(target_tcp_pos, grasp_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

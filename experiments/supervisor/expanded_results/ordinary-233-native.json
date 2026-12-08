@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 233,
+  "arm": "native",
+  "start": "e7b499488fa49fd799265275c8bc1af15502c8ca44e0b7d18702348b25c46c61",
+  "status": "finish",
+  "success": true,
+  "total_s": 52.26676109014079,
+  "measured_s": 10.73230359214358,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 41.53445749799721
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper before starting\nopen_gripper()\n\n# Get initial poses and bounding box extents for both cubes\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the desired position of the red cube's center when placed on the green cube\ndesired_obj_pos = green_pos.copy()\n# Stack the red cube exactly on top of the green cube based on their extents\ndesired_obj_pos[2] += (green_extent[2] / 2.0 + red_extent[2] / 2.0)\n\n# Calculate the offset between the gripper's grasp pose and the red cube's center\ngrasp_offset = grasp_pos - red_pos\n\n# Calculate the corresponding placement position for the gripper\nplace_pos = desired_obj_pos + grasp_offset\n\n# Move to the placement position and release the cube\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()",
+  "initial_id": "gen-1796631513-g8eLQoJOl80Uvt2oOJjB",
+  "turns": [
+    {
+      "request": "5bba17d7f1387d5ae4567b6940c0a715745586f2786d7ab3ad8c5414cda36a41",
+      "stage": "initial",
+      "key": "initial-233",
+      "id": "gen-1796631513-g8eLQoJOl80Uvt2oOJjB",
+      "seconds": 41.54183425102383
+    },
+    {
+      "request": "bcaecb1e6aeb2cf59c00fd6b8b928151aedc16f06827445c956e2322114ac8d2",
+      "stage": "automatic",
+      "key": "ordinary-233-native-turn-1",
+      "id": "gen-1796631797-MRGEPT2KCKatTBMNc4eu",
+      "seconds": 3.7530667819082737
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "55bdc855a8dabbf5ac8dc0de75ebf25607ede5156be471640f5b24894e9ecaa8"
+}

@@ -1,0 +1,23 @@
+{
+  "key": "stale-200-native-turn-4",
+  "sha256": "a6c891e668b3846f28c7102dbb677a90b209c52e017d01f5588ea054c7d8a0ad",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 24.836936915991828,
+  "reply": {
+    "id": "gen-1796607933-gFovVmnbT48ZOTqtepE2",
+    "object": "chat.completion",
+    "created": 1796607933,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to ensure it is ready for grasping\nopen_gripper()\n\n# Get the initial poses and extents of the cubes before anything moves\nred_pos, _, red_ext = get_object_pose('red cube', return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose('green cube', return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose('red cube')\n\n# Move to the grasp pose with a vertical approach and close the gripper\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the target placement position for the center of the red cube.\n# We want it to be directly over the green cube, resting on top of it.\ntarget_red_pos = green_pos.copy()\n# Add half the green cube's height, half the red cube's height, and a 1cm drop offset\ntarget_red_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.01\n\n# The robot gripper's target pose must account for the offset between the \n# red cube's center and the grasped location.\nplace_pos = target_red_pos + (grasp_pos - red_pos)\n\n# Move to the calculated placement pose with a vertical approach\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube onto the green cube\nopen_gripper()\n\n# Move the robot arm out of the way to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

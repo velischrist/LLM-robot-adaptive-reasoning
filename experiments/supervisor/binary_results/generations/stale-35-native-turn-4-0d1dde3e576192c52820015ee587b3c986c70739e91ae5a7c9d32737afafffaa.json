@@ -1,0 +1,23 @@
+{
+  "key": "stale-35-native-turn-4",
+  "sha256": "0d1dde3e576192c52820015ee587b3c986c70739e91ae5a7c9d32737afafffaa",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 18.628036897163838,
+  "reply": {
+    "id": "gen-1796596752-MK44CSf6uU3OR5rOyyQe",
+    "object": "chat.completion",
+    "created": 1796596752,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open before anything\nopen_gripper()\n\n# Get the latest positions and bounding boxes of both cubes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the grasp pose with a z-approach to avoid knocking it over\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\n\n# Close the gripper to grasp the red cube\nclose_gripper()\n\n# Lift the red cube straight up\nlift_pos = grasp_pos.copy()\nlift_pos[2] += 0.2\ngoto_pose(lift_pos, grasp_quat)\n\n# Calculate the target position for the red cube to be exactly on top of the green cube\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] = green_pos[2] + green_bbox[2] / 2.0 + red_bbox[2] / 2.0 + 0.01\n\n# Calculate the placement pose for the gripper preserving the relative grasp offset\nplace_pos = target_red_pos + (grasp_pos - red_pos)\n\n# Move to a hover pose straight above the placement position\nhover_pos = place_pos.copy()\nhover_pos[2] += 0.2\ngoto_pose(hover_pos, grasp_quat)\n\n# Lower the cube to place it carefully\ngoto_pose(place_pos, grasp_quat)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Lift up safely to avoid hitting the stacked cubes\ngoto_pose(hover_pos, grasp_quat)\n\n# Return safely to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

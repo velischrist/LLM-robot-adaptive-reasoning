@@ -1,0 +1,23 @@
+{
+  "key": "missed-9-feedback-5",
+  "sha256": "590ae64b45618a100d10bf7f7215574001ebf716f87ab2cd2ca8a8ecceeae02d",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 155.29015224194154,
+  "reply": {
+    "id": "gen-1796511943-IXQjoLHFV1Q03RRVEki2",
+    "object": "chat.completion",
+    "created": 1796511943,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get initial poses\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Grasp red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\nopen_gripper()\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube safely\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.15]), red_grasp_quat)\n\n# Calculate placement position using a perfectly downward orientation\n# This ensures the cube is placed perfectly flat, preventing it from landing on a corner and tumbling\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Use bounding box extents to calculate precise stacking height\nred_h = red_ext[2] if red_ext is not None else 0.04\ngreen_h = green_ext[2] if green_ext is not None else 0.04\n\n# Target position directly above the green cube with a small drop (1cm) to avoid finger collision\ntarget_z = green_pos[2] + (green_h / 2.0) + (red_h / 2.0) + 0.01\nplace_pos = np.array([green_pos[0], green_pos[1], target_z])\n\n# Place the red cube\ngoto_pose(place_pos, down_quat, z_approach=0.15)\nopen_gripper()\n\n# Safely lift gripper away\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.15]), down_quat)\n\n# Go home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

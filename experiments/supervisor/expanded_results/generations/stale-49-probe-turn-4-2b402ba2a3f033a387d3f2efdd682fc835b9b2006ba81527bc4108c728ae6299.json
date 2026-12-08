@@ -1,0 +1,23 @@
+{
+  "key": "stale-49-probe-turn-4",
+  "sha256": "2b402ba2a3f033a387d3f2efdd682fc835b9b2006ba81527bc4108c728ae6299",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 80.1634753011167,
+  "reply": {
+    "id": "gen-1796625772-KzcsqEiSPhQHYcOyLwm5",
+    "object": "chat.completion",
+    "created": 1796625772,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Make sure gripper is open initially\nopen_gripper()\n\n# 1. Get initial pose and dimensions of the red cube\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# 2. Sample a grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# 3. Calculate fixed spatial offset from the red cube's center to the grasp position\n# This is crucial so we can place the object's center exactly where we want it later\noffset = red_grasp_pos - red_pos\n\n# 4. Move to the red cube and grasp it\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# 5. Lift the red cube straight up to avoid dragging or knocking other objects\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, red_grasp_quat)\n\n# 6. Re-evaluate the green cube's position AFTER grasping the red cube\n# In case the green cube was accidentally bumped during the grasp approach\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# 7. Calculate the target position for the red cube's center\ntarget_red_pos = green_pos.copy()\n# Z target = green center Z + green half-height + red half-height + 5mm drop buffer\ntarget_red_pos[2] = green_pos[2] + (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.005\n\n# 8. Compute the final gripper position required to achieve this red cube target position\nplace_pos = target_red_pos + offset\n\n# 9. Move to the placement position with a vertical Z-approach\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.15)\n\n# 10. Drop the red cube to stack it\nopen_gripper()\n\n# 11. Retreat straight up to avoid knocking the newly created stack over\npost_place_pos = place_pos.copy()\npost_place_pos[2] += 0.15\ngoto_pose(post_place_pos, red_grasp_quat)\n\n# 12. Return to the home safe pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

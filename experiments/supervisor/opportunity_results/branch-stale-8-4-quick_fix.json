@@ -1,0 +1,36 @@
+{
+  "case": "stale",
+  "seed": 8,
+  "index": 4,
+  "action": "quick_fix",
+  "state": "4f9d0e21b623278f182c9dc32601f0780718ba75df217821a19de2d2e02c4465",
+  "status": "program ended",
+  "success": false,
+  "remaining_s": 21.92958603706211,
+  "turns": [
+    {
+      "action": "quick_fix",
+      "automatic": false,
+      "id": "gen-1796512225-3HlwAxF0QXvguvxus8hj",
+      "inference_s": 9.548504205886275,
+      "request_sha256": "5e73955eaae33988fcd347444ac24e52e84788c1bc61cb84445552cfc68f5279",
+      "program": "import numpy as np\n\n# Get current poses\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate target position for the red cube\ntarget_red_pos = np.copy(green_pos)\ntarget_red_pos[2] += (green_extent[2] / 2.0 + red_extent[2] / 2.0 + 0.005)\n\n# Calculate translation needed\ntranslation = target_red_pos - red_pos\n\n# Get current gripper pose (we can use the previous target_tcp_pos or just sample grasp pose again to get the orientation)\n# Since we are already holding it, we can just move relative to current position, but we don't have get_gripper_pose.\n# We can use the supervisor observation for gripper xyz and wxyz, but it's better to just use the grasp pose orientation.\n_, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# The previous target_tcp_pos was calculated as grasp_pos + translation.\n# Let's just recalculate the target TCP position based on the current red cube position and the grasp pose.\n# Actually, we can just use the current red cube position to find the offset.\n# A simpler way: we know the grasp pose relative to the red cube.\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\ntarget_tcp_pos = grasp_pos + (target_red_pos - red_pos)\n\n# Move to the new target place pose\ngoto_pose(target_tcp_pos, grasp_quat, z_approach=0.05)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()"
+    }
+  ],
+  "decisions": [
+    {
+      "step": 207,
+      "pending": "open_gripper",
+      "action": "quick_fix",
+      "flags": [
+        "release away from green",
+        "red release off target"
+      ]
+    }
+  ],
+  "evaluator_events": [],
+  "id": "gen-1796512225-3HlwAxF0QXvguvxus8hj",
+  "inference_s": 9.548504205886275,
+  "request_sha256": "5e73955eaae33988fcd347444ac24e52e84788c1bc61cb84445552cfc68f5279",
+  "program": "import numpy as np\n\n# Get current poses\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate target position for the red cube\ntarget_red_pos = np.copy(green_pos)\ntarget_red_pos[2] += (green_extent[2] / 2.0 + red_extent[2] / 2.0 + 0.005)\n\n# Calculate translation needed\ntranslation = target_red_pos - red_pos\n\n# Get current gripper pose (we can use the previous target_tcp_pos or just sample grasp pose again to get the orientation)\n# Since we are already holding it, we can just move relative to current position, but we don't have get_gripper_pose.\n# We can use the supervisor observation for gripper xyz and wxyz, but it's better to just use the grasp pose orientation.\n_, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# The previous target_tcp_pos was calculated as grasp_pos + translation.\n# Let's just recalculate the target TCP position based on the current red cube position and the grasp pose.\n# Actually, we can just use the current red cube position to find the offset.\n# A simpler way: we know the grasp pose relative to the red cube.\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\ntarget_tcp_pos = grasp_pos + (target_red_pos - red_pos)\n\n# Move to the new target place pose\ngoto_pose(target_tcp_pos, grasp_quat, z_approach=0.05)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()"
+}

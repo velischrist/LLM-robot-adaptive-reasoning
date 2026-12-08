@@ -1,0 +1,23 @@
+{
+  "key": "stale-221-fitted_q-turn-3",
+  "sha256": "e9cc74164979b0ccdeee6b339a36614007cf86102a81b9e7e55f2414b6069d10",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 28.497993330005556,
+  "reply": {
+    "id": "gen-1796632965-SXiMEDE4oxG1jPJfjFs5",
+    "object": "chat.completion",
+    "created": 1796632965,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get initial poses of the cubes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a reliable grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the grasp pose with a top-down approach and grasp the object\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube straight up to avoid knocking anything over\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, red_grasp_quat)\n\n# Calculate the offset from the TCP to the red cube's center using pre-grasp positions\noffset = red_grasp_pos - red_pos\n\n# Calculate the target position for the red cube's center\n# We want it aligned in XY with the green cube, resting perfectly on top\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005  # Added a small 5mm buffer\n\n# Calculate the target placement position for the TCP by applying the offset\nplacement_pos = target_red_pos + offset\n\n# Move to the placement position with a top-down approach\ngoto_pose(placement_pos, red_grasp_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube on top of the green cube\nopen_gripper()\n\n# Move the arm to a safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

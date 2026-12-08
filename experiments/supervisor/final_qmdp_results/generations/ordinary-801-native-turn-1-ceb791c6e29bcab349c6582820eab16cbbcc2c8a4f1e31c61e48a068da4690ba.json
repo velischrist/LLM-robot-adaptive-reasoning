@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-801-native-turn-1",
+  "sha256": "ceb791c6e29bcab349c6582820eab16cbbcc2c8a4f1e31c61e48a068da4690ba",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 28.063820416806266,
+  "reply": {
+    "id": "gen-1796677260-K1eMxezpdTygTEhgaBvi",
+    "object": "chat.completion",
+    "created": 1796677260,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```python\nimport numpy as np\n\n# Get object poses and bounding boxes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Define top-down grasping orientation\nquat_down = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Calculate grasp pose for the red cube (top-down, slightly below the top surface)\ngrasp_pos = np.copy(red_pos)\ngrasp_pos[2] += red_bbox[2] / 2.0 - 0.01\n\n# Execute grasp\nopen_gripper()\ngoto_pose(grasp_pos, quat_down, z_approach=0.2)\nclose_gripper()\n\n# Calculate placement pose directly on top of the green cube\nplace_pos = np.copy(green_pos)\n# Align centers in XY, and calculate Z to stack on top\nplace_pos[2] += green_bbox[2] / 2.0 + red_bbox[2] / 2.0 + (grasp_pos[2] - red_pos[2]) + 0.005\n\n# Execute placement\ngoto_pose(place_pos, quat_down, z_approach=0.2)\nopen_gripper()\n\n# Return to safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

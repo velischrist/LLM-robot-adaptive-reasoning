@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "b0df5d1976558615ad3fd0a44ea4d5c8b4ed06799f82e858c179939a6f310998",
+  "effort": "low",
+  "program": "import numpy as np\n\n# 1. Get poses and extents\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# 2. Get grasp pose for red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# 3. Grasp the red cube\nopen_gripper()\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# 4. Calculate placement position on top of the green cube\n# The grasp pose position is usually at the center of the gripper.\n# Assuming the grasped red cube is centered in the gripper, \n# its center will be placed at green_top + red_half_height.\nplace_z = green_pos[2] + (green_ext[2] / 2.0) + (red_ext[2] / 2.0)\nplace_pos = np.array([green_pos[0], green_pos[1], place_z])\n\n# We use the down-facing quaternion for placement\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# 5. Move to the placement position with approach\ngoto_pose(place_pos, place_quat, z_approach=0.15)\ngoto_pose(place_pos, place_quat)\n\n# 6. Open gripper to release the red cube\nopen_gripper()\n\n# 7. Move back to a safe home pose\nhome_pose()",
+  "response_id": "gen-1796437581-sVsCCdxnDRSFisi3JbEf",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 11.902974079130217
+}

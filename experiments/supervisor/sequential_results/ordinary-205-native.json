@@ -1,0 +1,43 @@
+{
+  "case": "ordinary",
+  "seed": 205,
+  "arm": "native",
+  "start": "1e5a061039e34a0762d47ccc70e41a82b4e30e37a859243abea0df69eaf47e04",
+  "status": "finish",
+  "success": true,
+  "total_s": 74.07623254624195,
+  "measured_s": 47.698069400154054,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 26.3781631460879
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get poses and bounding box extents for the objects\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Calculate the target placement position on top of the green cube\nplace_pos = green_pos.copy()\n# Target Z = green cube center Z + half green height + half red height + TCP offset + small drop offset\nplace_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + (grasp_pos[2] - red_pos[2]) + 0.005\n\n# Approach the placement position and release\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Move the robot safely back to home pose\nhome_pose()",
+  "initial_id": "gen-1796611812-JTGyfVEGZfkfsmPBPBsb",
+  "turns": [
+    {
+      "request": "a16f39ae4d03f8f2453e938a1025063e7f57ba40f39a6becbe8b9779155ae7f3",
+      "stage": "initial",
+      "key": "initial-205",
+      "id": "gen-1796611812-JTGyfVEGZfkfsmPBPBsb",
+      "seconds": 26.385662676068023
+    },
+    {
+      "request": "7b2231d9e1a55171b412f443cc4a4b3d1b979de20901279cd5075833747cb3ee",
+      "stage": "automatic",
+      "key": "ordinary-205-native-turn-1",
+      "id": "gen-1796612071-ltlGUhehjgZUs3jTUEVm",
+      "seconds": 28.57514421106316
+    },
+    {
+      "request": "33765e74e9c47a9f87962d92affd8dede282b7f11845eacfa78435a264c0c7ff",
+      "stage": "automatic",
+      "key": "ordinary-205-native-turn-2",
+      "id": "gen-1796612108-fQU7fHsZYVqrY2d571rd",
+      "seconds": 3.461026422912255
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "7a5b1cfcb1ead0d1bb15d41a5c118e62129361b8494fbfd50a6f74c56a8efb7b"
+}

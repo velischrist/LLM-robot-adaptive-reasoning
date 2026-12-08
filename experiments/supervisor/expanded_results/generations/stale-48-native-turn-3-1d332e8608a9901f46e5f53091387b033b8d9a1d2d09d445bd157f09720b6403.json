@@ -1,0 +1,23 @@
+{
+  "key": "stale-48-native-turn-3",
+  "sha256": "1d332e8608a9901f46e5f53091387b033b8d9a1d2d09d445bd157f09720b6403",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 17.984678810928017,
+  "reply": {
+    "id": "gen-1796625225-rAhgbcTDJAnb2unEfrNc",
+    "object": "chat.completion",
+    "created": 1796625225,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Make sure gripper is open\nopen_gripper()\n\n# Get grasp pose for red cube and pick it up\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get poses and bounding box extents to calculate precise stacking height\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate placement position\n# The z-coordinate should be the top of the green cube plus half the height of the red cube\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.005 # 5mm extra clearance\n\n# Move to placement position over the green cube\ngoto_pose(place_pos, np.array([0.0, 0.0, 1.0, 0.0]), z_approach=0.1)\n\n# Open gripper to release the cube\nopen_gripper()\n\n# Move out of the way\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

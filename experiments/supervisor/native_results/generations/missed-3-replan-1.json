@@ -1,0 +1,22 @@
+{
+  "body_sha256": "08f901f471762186f12e49684701113241f211a9c84fc53c35ab63ee091769c5",
+  "camera_sha256": "9c6bf946ed7dc1f673aee9e977bbe22b0b57383c7d172be0ee384b4479c16d3d",
+  "effort": null,
+  "http_s": 150.9126486000605,
+  "reply": {
+    "id": "gen-1796505740-ONgbMOyzuRjFpDOkXiyg",
+    "object": "chat.completion",
+    "created": 1796505740,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get initial poses\ngreen_center, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_center, _, _ = get_object_pose(\"red cube\")\ncube_height = green_bbox[2] if green_bbox is not None else 0.05\n\n# 1. Unstack Green\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\nopen_gripper()\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.15)\nclose_gripper()\ngoto_pose(green_grasp_pos + np.array([0, 0, 0.15]), green_grasp_quat)\n\n# Place Green on Table\ngreen_offset = green_grasp_pos - green_center\nsafe_center = green_center.copy()\nsafe_center[1] += 0.15\nsafe_center[2] = red_center[2] # Put it at the same height as red cube (on table)\n\ngreen_place_pos = safe_center + green_offset\ngoto_pose(green_place_pos, green_grasp_quat, z_approach=0.15)\nopen_gripper()\ngoto_pose(green_place_pos + np.array([0, 0, 0.15]), green_grasp_quat)\n\n# 2. Stack Red on Green\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\ngoto_pose(red_grasp_pos + np.array([0, 0, 0.15]), red_grasp_quat)\n\n# Place Red on Green\nred_offset = red_grasp_pos - red_center\ntarget_red_center = safe_center.copy()\ntarget_red_center[2] += cube_height\n\nred_place_pos = target_red_center + red_offset\ngoto_pose(red_place_pos, red_grasp_quat, z_approach=0.15)\nopen_gripper()\ngoto_pose(red_place_pos + np.array([0, 0, 0.15]), red_grasp_quat)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

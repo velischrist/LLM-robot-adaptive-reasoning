@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-42-first-turn-1",
+  "sha256": "337dd4bb7d81f060735a8142815ec0f572f474555a489d0284d9d7a253507508",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 43.50248497584835,
+  "reply": {
+    "id": "gen-1796602732-bVBrQXby0eBYDET5Quf4",
+    "object": "chat.completion",
+    "created": 1796602732,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Recreate the exact state variables from the previous stdout log\nred_pos = np.array([ 0.66983494, -0.08706769, -0.09783976])\nred_ext = np.array([0.05790986, 0.05695431, 0.04977357])\ngrasp_pos = np.array([ 0.66150111, -0.08281382, -0.10439282])\ngrasp_quat = np.array([-0.20723167,  0.13566335,  0.96874443, -0.01359104])\n\n# Lift the red cube vertically first to avoid hitting anything\ngoto_pose(grasp_pos + np.array([0.0, 0.0, 0.15]), grasp_quat)\n\n# Get the latest green cube position\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the target placement position for the red cube's center\n# It should be exactly above the green cube's center, offset by half the height of both cubes\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0)\n\n# Calculate the corresponding gripper position maintaining the grasp offset\nplace_pos = target_red_pos + (grasp_pos - red_pos)\n\n# Move to the placement position, again using a z_approach to descend vertically for a stable placement\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

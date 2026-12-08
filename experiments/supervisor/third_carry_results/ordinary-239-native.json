@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 239,
+  "arm": "native",
+  "start": "46dae6dfd77c25f817fd758ab0695d237c336308b4fe84b39215a974ed0b13fc",
+  "status": "finish",
+  "success": false,
+  "total_s": 74.50004364992492,
+  "measured_s": 55.15637059696019,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 19.343673052964732
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper initially\nopen_gripper()\n\n# Sample a grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and go to the red cube's grasp pose\ngoto_pose(red_pos, red_quat, z_approach=0.15)\n\n# Close the gripper to grasp the red cube\nclose_gripper()\n\n# Get the pose and bounding box extent of the green cube to determine where to place the red cube\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the place position on top of the green cube\n# We add the height (z-extent) of the green cube to its center z-position\nplace_pos = green_pos.copy()\nplace_pos[2] += green_extent[2]\n\n# Approach and go to the placement pose, maintaining the grasping orientation\ngoto_pose(place_pos, red_quat, z_approach=0.15)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Move the robot to its safe home pose\nhome_pose()",
+  "initial_id": "gen-1796671238-BwgsQGrEnGr5kmmtm1Vq",
+  "turns": [
+    {
+      "request": "77d24baf297034672d8f46a9c2b1c6399c052cde46970d84119c52f2f6dcc776",
+      "stage": "initial",
+      "key": "initial-239",
+      "id": "gen-1796671238-BwgsQGrEnGr5kmmtm1Vq",
+      "seconds": 19.356760011985898
+    },
+    {
+      "request": "87c625b6ab0734dbc1e97da50b670ae847c0d51b48be5dd4a8e25e9f260badf2",
+      "stage": "automatic",
+      "key": "ordinary-239-native-turn-1",
+      "id": "gen-1796671417-U1Q8p7cb2lo6m4KTAfqA",
+      "seconds": 47.9796127951704
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "fef146f60d6257d3fc579789d0170ef84322550c18bdd36a0bdbe8cff7124071"
+}

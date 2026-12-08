@@ -1,0 +1,36 @@
+{
+  "case": "stale",
+  "seed": 46,
+  "arm": "native",
+  "start": "fb0d0ea194203f962f1ffe2365be7920750f5acbabe8df0d2672c6243c57c2b7",
+  "status": "finish",
+  "success": true,
+  "total_s": 30.050424774177372,
+  "measured_s": 8.266645801020786,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 21.783778973156586
+  },
+  "initial_program": "import numpy as np\n\n# Open gripper before grasping\nopen_gripper()\n\n# Grasp the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get pose of the green cube to determine placement location\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nplace_pos = green_pos.copy()\n\n# Set the placement z-coordinate to be slightly above the top of the green cube\nplace_pos[2] += green_ext[2] / 2 + 0.04\n\n# Use downward orientation for placement\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Move to the placement position and release the cube\ngoto_pose(place_pos, place_quat, z_approach=0.1)\nopen_gripper()",
+  "initial_id": "gen-1796624502-lgnEcF8Lq9Va57MoBndJ",
+  "turns": [
+    {
+      "request": "25a310a612b3dce0668f485a5c7f34efa5c7a105edc61bdff42b2d78902ec7e1",
+      "stage": "initial",
+      "key": "initial-46",
+      "id": "gen-1796624502-lgnEcF8Lq9Va57MoBndJ",
+      "seconds": 21.791996760992333
+    },
+    {
+      "request": "f35d101bb3deb8060f1b1d140baf6a57cc559e905d61128a91685aa96f9e3a7c",
+      "stage": "automatic",
+      "key": "stale-46-native-turn-1",
+      "id": "gen-1796624547-ZhzuozoK47mpmd41R6JV",
+      "seconds": 2.7494383919984102
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "e9b3536bc7de1883426d67c0a253bc76fca7d7840948247f951ca3349e5ecc04"
+}

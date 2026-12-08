@@ -1,0 +1,23 @@
+{
+  "key": "stale-238-native-turn-3",
+  "sha256": "0b7c4f137868a9c6884ef703aba188c6061523cde6221cd18c47d44df986355b",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 117.03047214215621,
+  "reply": {
+    "id": "gen-1796671060-1Z6qqZGGBnq8MUgSSBn5",
+    "object": "chat.completion",
+    "created": 1796671060,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get current poses\nred_pos, red_quat, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, green_quat, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Helper to calculate the true Z-height of an oriented bounding box\ndef get_height(quat, ext):\n    w, x, y, z = quat\n    R20 = 2 * x * z - 2 * y * w\n    R21 = 2 * y * z + 2 * x * w\n    R22 = 1 - 2 * x**2 - 2 * y**2\n    return np.abs(R20) * ext[0] + np.abs(R21) * ext[1] + np.abs(R22) * ext[2]\n\nred_height = get_height(red_quat, red_ext)\ngreen_height = get_height(green_quat, green_ext)\n\n# Force a top-down grasp to avoid side-grasp collisions during placement\ngrasp_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngrasp_pos = red_pos.copy()\ngrasp_pos[2] += 0.005  # slightly above the center of the red cube to ensure a solid grip\n\nopen_gripper()\n\n# Move to the red cube and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift straight up to avoid collisions\ngoto_pose(grasp_pos + np.array([0.0, 0.0, 0.2]), grasp_quat)\n\n# Calculate placement position\ntarget_red_pos = green_pos.copy()\n# Target Z for the center of the red cube: green top + half red height + 5mm drop clearance\ntarget_red_pos[2] = green_pos[2] + green_height / 2 + red_height / 2 + 0.005\n\n# The place pose of the gripper must account for the offset used during grasping\nplace_pos = target_red_pos.copy()\nplace_pos[2] += 0.005  \n\n# Move to the calculated place pose above the green cube\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\n\n# Open gripper to release the red cube\nopen_gripper()\n\n# Move straight up after releasing to retreat cleanly\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.15]), grasp_quat)\n\n# Return to safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

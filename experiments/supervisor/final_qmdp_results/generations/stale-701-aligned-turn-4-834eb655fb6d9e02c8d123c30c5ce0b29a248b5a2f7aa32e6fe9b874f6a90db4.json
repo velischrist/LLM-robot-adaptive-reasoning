@@ -1,0 +1,23 @@
+{
+  "key": "stale-701-aligned-turn-4",
+  "sha256": "834eb655fb6d9e02c8d123c30c5ce0b29a248b5a2f7aa32e6fe9b874f6a90db4",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 24.91668510902673,
+  "reply": {
+    "id": "gen-1796675339-6Pc4jURayv3Nk7SSWivm",
+    "object": "chat.completion",
+    "created": 1796675339,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper and go to home pose to start clean\nopen_gripper()\nhome_pose()\n\n# Get the pose and extent of the red cube\nred_pos, _, red_extent = get_object_pose('red cube', return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\n\n# Move to the red cube and grasp it\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and extent of the green cube\ngreen_pos, _, green_extent = get_object_pose('green cube', return_bbox_extent=True)\n\n# Calculate the target position for the red cube (on top of the green cube)\ntarget_red_pos = green_pos.copy()\n# Use the maximum extent to safely account for any bounding box orientation noise\ntarget_red_pos[2] = green_pos[2] + np.max(green_extent) / 2.0 + np.max(red_extent) / 2.0 + 0.005\n\n# Calculate the offset from the red cube's center to the grasp pose\ntcp_offset = red_grasp_pos - red_pos\n\n# Calculate the target TCP position for placing\nplace_pos = target_red_pos + tcp_offset\n\n# Move to the calculated place position, keeping the grasp orientation so the tcp_offset remains valid\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

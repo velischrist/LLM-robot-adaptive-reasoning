@@ -1,0 +1,23 @@
+{
+  "key": "stale-805-frozen-turn-1",
+  "sha256": "5a6c3c7e82cf17eee90e5115797af88d1465eb9e8531a5a8f832fcebb393b66e",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 94.72017341293395,
+  "reply": {
+    "id": "gen-1796679389-Hij2wYkO9Jgz5hqbbB6v",
+    "object": "chat.completion",
+    "created": 1796679389,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Hardcode the exact values from the previous execution's stdout to ensure consistency.\n# Since the program was paused right after grasping, the robot is still at the grasp pose.\nred_obj_pos = np.array([0.67743009, 0.11400016, -0.09231639])\nred_bbox = np.array([0.06253898, 0.05207979, 0.03514866])\n\ngreen_obj_pos = np.array([0.62869287, 0.041968, -0.0869475])\ngreen_bbox = np.array([0.07274182, 0.07888436, 0.05501041])\n\nred_grasp_pos = np.array([0.67388255, 0.11879944, -0.10719755])\nred_grasp_quat = np.array([-0.07947817, 0.44310367, 0.88907853, 0.08295609])\n\n# 1. Lift the red cube straight up to avoid collisions with the table or the green cube.\n# Moving diagonally directly to the placement approach pose can cause collisions.\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, red_grasp_quat)\n\n# 2. Calculate the target position for the red cube's center.\ntarget_obj_pos = green_obj_pos.copy()\n# Z should be the top of the green cube + half the height of the red cube + small 5mm offset.\ntarget_obj_pos[2] = green_obj_pos[2] + (green_bbox[2] / 2) + (red_bbox[2] / 2) + 0.005\n\n# 3. Calculate the target TCP position by adding the original grasp offset.\n# This ensures the object (not just the TCP) is perfectly centered on the green cube.\nplace_pos = target_obj_pos + (red_grasp_pos - red_obj_pos)\n\n# 4. Move to the placement position with a z_approach to descend vertically.\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\n\n# 5. Open gripper to release the red cube.\nopen_gripper()\n\n# 6. Move straight up slightly after releasing to avoid knocking over the stack.\npost_place_pos = place_pos.copy()\npost_place_pos[2] += 0.1\ngoto_pose(post_place_pos, red_grasp_quat)\n\n# 7. Return to home pose safely.\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

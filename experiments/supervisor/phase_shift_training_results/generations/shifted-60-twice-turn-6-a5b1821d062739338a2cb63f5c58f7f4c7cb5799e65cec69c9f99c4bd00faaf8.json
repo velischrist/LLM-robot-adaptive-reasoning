@@ -1,0 +1,23 @@
+{
+  "key": "shifted-60-twice-turn-6",
+  "sha256": "a5b1821d062739338a2cb63f5c58f7f4c7cb5799e65cec69c9f99c4bd00faaf8",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 33.870073824888095,
+  "reply": {
+    "id": "gen-1796613198-t1Gufd1UjudOqcm5zBoY",
+    "object": "chat.completion",
+    "created": 1796613198,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper\nopen_gripper()\n\n# Get pose and grasp pose for red cube\nred_pos, _, red_extent = get_object_pose('red cube', return_bbox_extent=True)\nred_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\n\n# Approach and grasp the red cube\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube straight up\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n\n# Get pose for green cube\ngreen_pos, _, green_extent = get_object_pose('green cube', return_bbox_extent=True)\n\n# Calculate target placement position\n# The red cube should be placed on top of the green cube\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] = green_pos[2] + (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.005\n\n# Compute target grasp position using the offset\ngrasp_offset = red_grasp_pos - red_pos\ntarget_grasp_pos = target_red_pos + grasp_offset\n\n# Move to the calculated placement position\ngoto_pose(target_grasp_pos, red_grasp_quat, z_approach=0.15)\n\n# Open gripper to release the cube\nopen_gripper()\n\n# Move the gripper straight up to avoid knocking the cube over\ngoto_pose(target_grasp_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n\n# Return to safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

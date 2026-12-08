@@ -1,0 +1,23 @@
+{
+  "key": "stale-34-replan-draw-1-turn-4",
+  "sha256": "183df19caa1e848c22dd439fd2ca5933fbf7da7213b6e25cf5df54dec29f5134",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 40.85715496214107,
+  "reply": {
+    "id": "gen-1796601478-fYkBQEQoN8cmIwRO3APY",
+    "object": "chat.completion",
+    "created": 1796601478,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# 1. Get initial poses and calculate grasp offset\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\noffset = red_grasp_pos - red_pos\n\n# 2. Grasp the red cube\nopen_gripper()\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# 3. Lift the red cube straight up to ensure separation\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, red_grasp_quat)\n\n# 4. Get green cube pose now that red cube is lifted\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# 5. Calculate place position\ntarget_z = green_pos[2] + green_ext[2] / 2.0 + red_ext[2] / 2.0\nplace_pos = np.array([green_pos[0], green_pos[1], target_z]) + offset\n\n# 6. Place the red cube\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# 7. Move safely out of the way\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-48-probe-turn-4",
+  "sha256": "61b2895cb4c3d19751bc95362fcae8f6422a1405afb7bd7582f57ff8556e0070",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 28.360511670121923,
+  "reply": {
+    "id": "gen-1796625120-dliYOeuJRd3vLCsmcRTO",
+    "object": "chat.completion",
+    "created": 1796625120,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open\nopen_gripper()\n\n# Sample grasp pose for the red cube and grasp it\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and bounding box of the green cube\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate placement position on top of the green cube\nplace_pos = green_pos.copy()\n# The top of the green cube is at green_pos[2] + green_extent[2]/2.\n# We want the center of the red cube to be roughly half its height (0.02) above that surface.\n# We add a 5mm clearance.\nplace_pos[2] += (green_extent[2] / 2) + 0.025\n\n# Move to placement position with gripper down orientation\ngripper_down_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(place_pos, gripper_down_quat, z_approach=0.1)\n\n# Release the red cube\nopen_gripper()\n\n# Move up slightly to avoid knocking over the stack\npost_place_pos = place_pos.copy()\npost_place_pos[2] += 0.1\ngoto_pose(post_place_pos, gripper_down_quat)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "stale-203-native-turn-1",
+  "sha256": "1dc07c9e1d5359acf0ed267dc71b7d5b8a4e22c61a6c529dfb27e3ea9e31d122",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 56.74505942990072,
+  "reply": {
+    "id": "gen-1796610073-olg1ycudDjr212C1F2y5",
+    "object": "chat.completion",
+    "created": 1796610073,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to prepare for grasping\nopen_gripper()\n\n# Sample a fresh grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube straight up to avoid collisions\nlift_pos = grasp_pos + np.array([0.0, 0.0, 0.15])\ngoto_pose(lift_pos, grasp_quat)\n\n# Measure the red cube's actual position while held to compute an accurate TCP offset\nred_pos_held, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ntcp_offset = lift_pos - red_pos_held\n\n# Get the green cube's position and size\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate a safe placement height using the maximum possible dimensions\n# This ensures we don't collide if the cubes are rotated\nmax_green_h = np.max(green_bbox) / 2\nmax_red_h = np.max(red_bbox) / 2\n\n# Target position for the red cube's center (drop from 2cm above the calculated max contact height)\ntarget_red_pos = green_pos + np.array([0, 0, max_green_h + max_red_h + 0.02])\ntarget_tcp_pos = target_red_pos + tcp_offset\n\n# Move to the target TCP placement pose, dropping down carefully\ngoto_pose(target_tcp_pos, grasp_quat, z_approach=0.15)\n\n# Release the red cube\nopen_gripper()\n\n# Move safely out of the way\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

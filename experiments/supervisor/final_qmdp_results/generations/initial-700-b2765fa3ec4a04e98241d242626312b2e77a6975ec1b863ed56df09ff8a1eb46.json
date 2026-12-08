@@ -1,0 +1,23 @@
+{
+  "key": "initial-700",
+  "sha256": "b2765fa3ec4a04e98241d242626312b2e77a6975ec1b863ed56df09ff8a1eb46",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 37.28106976603158,
+  "reply": {
+    "id": "gen-1796674419-bkG3DC2Po0paAdVALeWa",
+    "object": "chat.completion",
+    "created": 1796674419,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "import numpy as np\n\n# Open the gripper to prepare for grasping\nopen_gripper()\n\n# Get the positions and bounding box extents of the red and green cubes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a valid grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and grasp it, using a z_approach to descend from above\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the offset between the end-effector grasp position and the red cube's center\ngrasp_offset = red_grasp_pos - red_pos\n\n# Calculate where the center of the red cube should be to rest on top of the green cube\nplacement_center = np.copy(green_pos)\nplacement_center[2] += green_bbox[2] / 2.0 + red_bbox[2] / 2.0\n\n# The final target position for the end-effector is the placement center plus the grasp offset\ntarget_ee_pos = placement_center + grasp_offset\n\n# Move to the target placement position, using a z_approach to avoid knocking the green cube over\ngoto_pose(target_ee_pos, red_grasp_quat, z_approach=0.1)\n\n# Release the red cube\nopen_gripper()\n\n# Move the robot to a safe home pose\nhome_pose()"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

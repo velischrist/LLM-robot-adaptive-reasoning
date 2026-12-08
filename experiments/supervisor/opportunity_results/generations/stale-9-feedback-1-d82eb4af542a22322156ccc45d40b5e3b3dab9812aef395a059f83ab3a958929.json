@@ -1,0 +1,23 @@
+{
+  "key": "stale-9-feedback-1",
+  "sha256": "d82eb4af542a22322156ccc45d40b5e3b3dab9812aef395a059f83ab3a958929",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 33.957800682168454,
+  "reply": {
+    "id": "gen-1796511663-Kc84TQMFhiV4RTWDRSgd",
+    "object": "chat.completion",
+    "created": 1796511663,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open before grasping\nopen_gripper()\n\n# Get grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Explicitly lift the red cube straight up to avoid dragging or knocking objects over\nlift_pos = red_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, red_quat)\n\n# Get the pose and bounding box of the green cube\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate placement position (on top of the green cube)\nplace_pos = green_pos.copy()\nplace_pos[2] += green_bbox[2]  # Add bounding box height to center Z coordinate\n\n# Move to the placement position with a z-approach for safety\ngoto_pose(place_pos, red_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Lift straight up safely after releasing\nsafe_pos = place_pos.copy()\nsafe_pos[2] += 0.15\ngoto_pose(safe_pos, red_quat)\n\n# Move the robot back to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

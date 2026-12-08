@@ -1,0 +1,22 @@
+{
+  "body_sha256": "08f901f471762186f12e49684701113241f211a9c84fc53c35ab63ee091769c5",
+  "camera_sha256": "9c6bf946ed7dc1f673aee9e977bbe22b0b57383c7d172be0ee384b4479c16d3d",
+  "effort": null,
+  "http_s": 53.25405099312775,
+  "reply": {
+    "id": "gen-1796505616-YXA0JKydG7997vfyMEBb",
+    "object": "chat.completion",
+    "created": 1796505616,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# 1. Unstack green cube\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\n\nopen_gripper()\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Move green cube to table\nplace_green_pos = green_pos.copy()\nplace_green_pos[1] += 0.15\ntable_z = red_pos[2] - red_ext[2]/2\nplace_green_pos[2] = table_z + green_ext[2]/2\n\noffset_green = green_grasp_pos - green_pos\ntarget_gripper_pos = place_green_pos + offset_green\n\ngoto_pose(target_gripper_pos + np.array([0, 0, 0.1]), green_grasp_quat)\ngoto_pose(target_gripper_pos, green_grasp_quat)\nopen_gripper()\ngoto_pose(target_gripper_pos + np.array([0, 0, 0.1]), green_grasp_quat)\n\n# 2. Pick up red cube\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\ngoto_pose(red_grasp_pos + np.array([0, 0, 0.1]), red_grasp_quat)\n\n# 3. Place red cube on green cube\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += green_ext[2]/2 + red_ext[2]/2\n\noffset_red = red_grasp_pos - red_pos\ntarget_gripper_pos_red = target_red_pos + offset_red\n\ngoto_pose(target_gripper_pos_red, red_grasp_quat, z_approach=0.1)\nopen_gripper()\ngoto_pose(target_gripper_pos_red + np.array([0, 0, 0.1]), red_grasp_quat)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "stale-223-native-turn-4",
+  "sha256": "4f49d526b21a41f6c68e892b6fdc2b39a9bb35b6524e2973242e2dc0c060acdb",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 27.178512876853347,
+  "reply": {
+    "id": "gen-1796628781-MTJmvMz1mI7k1yMYl7iD",
+    "object": "chat.completion",
+    "created": 1796628781,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get current poses and extents of the cubes\npos_green, _, ext_green = get_object_pose('green cube', return_bbox_extent=True)\npos_red, _, ext_red = get_object_pose('red cube', return_bbox_extent=True)\n\n# Sample grasp pose for the red cube\npos_grasp, quat_grasp = sample_grasp_pose('red cube')\n\n# Grasp the red cube\nopen_gripper()\ngoto_pose(pos_grasp, quat_grasp, z_approach=0.1)\nclose_gripper()\n\n# Calculate placement position on top of the green cube\npos_place = np.zeros(3)\n# To place the center of the red cube exactly on the center of the green cube,\n# the TCP must be offset from the green cube center by the same amount it was \n# offset from the red cube center when grasping.\npos_place[0] = pos_green[0] + (pos_grasp[0] - pos_red[0])\npos_place[1] = pos_green[1] + (pos_grasp[1] - pos_red[1])\npos_place[2] = pos_green[2] + (ext_green[2] / 2.0) + (ext_red[2] / 2.0) + (pos_grasp[2] - pos_red[2]) + 0.01\n\n# Place the red cube\ngoto_pose(pos_place, quat_grasp, z_approach=0.1)\nopen_gripper()\n\n# Return home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-48-probe-turn-2",
+  "sha256": "b5f1d9783b01749fda0596924b82e339eab4c46ed1a37bb61abfb3b47de2027a",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 92.79016043385491,
+  "reply": {
+    "id": "gen-1796624990-cNJ8ukIRIjw55U2F4dIN",
+    "object": "chat.completion",
+    "created": 1796624990,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get the pose and bounding box of the green cube\ngreen_cube_pos, _, green_cube_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Get the pose of the red cube to lift it straight up from its current position\nred_cube_pos, _, _ = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Define a standard top-down gripper orientation\ngripper_down_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# 1. Lift the red cube straight up to avoid dragging it across the table or green cube\nlift_pos = red_cube_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, gripper_down_quat)\n\n# 2. Calculate the placement position on top of the green cube\n# Adding the full height of the green cube plus a 5mm clearance\nplace_pos = green_cube_pos.copy()\nplace_pos[2] += green_cube_bbox[2] + 0.005\n\n# 3. Move to the placement position with a vertical approach\ngoto_pose(place_pos, gripper_down_quat, z_approach=0.1)\n\n# 4. Release the red cube to drop it onto the green cube\nopen_gripper()\n\n# 5. Move straight up to clear the placed cube before going home\npost_place_pos = place_pos.copy()\npost_place_pos[2] += 0.15\ngoto_pose(post_place_pos, gripper_down_quat)\n\n# 6. Return to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

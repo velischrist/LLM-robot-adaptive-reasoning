@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-700-aligned-turn-3",
+  "sha256": "771c3d63cf7efb1747543cc22a373d3aa7c1acd1e1c65347fecf5664ee8d1888",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 48.2063118100632,
+  "reply": {
+    "id": "gen-1796674873-r8mdv16tD8qW9xvkns9y",
+    "object": "chat.completion",
+    "created": 1796674873,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to release the red cube. Since it is currently held above the green cube,\n# it might fall into place. \nopen_gripper()\nhome_pose()\n\n# Wait for objects to settle and check their new poses\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Check if the red cube is successfully stacked on the green cube\nstacked_xy = np.linalg.norm(red_pos[:2] - green_pos[:2]) < 0.04\nstacked_z = red_pos[2] > green_pos[2] + 0.02\n\nif not (stacked_xy and stacked_z):\n    # If not stacked correctly, re-attempt the pick and place\n    grasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n    goto_pose(grasp_pos, grasp_quat, z_approach=0.1)\n    close_gripper()\n    \n    # Refresh object poses after grasping, as the cube might have shifted\n    red_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n    green_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n    \n    # Calculate offset between current red cube center and current end-effector grasp position\n    grasp_offset = grasp_pos - red_pos\n    \n    # Determine the target center position for the red cube\n    target_center = np.copy(green_pos)\n    target_center[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n    \n    # Target end-effector position is the target red cube center plus the grasp offset\n    target_ee_pos = target_center + grasp_offset\n    \n    # Move to the target placement position and release\n    goto_pose(target_ee_pos, grasp_quat, z_approach=0.1)\n    open_gripper()\n    home_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

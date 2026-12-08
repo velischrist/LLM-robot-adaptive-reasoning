@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "87c2321508065b549e07c7125773174864cd58d56d31a00f97c5a969c9a29b33",
+  "effort": "low",
+  "program": "```python\nimport numpy as np\n\n# Goal is red on green, but currently green is on red.\n# We must first unstack the green cube.\n\ngreen_pos, green_quat, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, red_quat, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Pick green cube\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Move green cube to a clear area on the table\nsafe_green_pos = np.array([0.35, 0.1, -0.11 + green_ext[2]/2])\ngoto_pose(safe_green_pos, green_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Pick red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Place red on green\nplace_pos = safe_green_pos + np.array([0, 0, green_ext[2]])\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Move away\naway_pos = place_pos + np.array([0, 0, 0.1])\ngoto_pose(away_pos, red_grasp_quat)\n```",
+  "response_id": "gen-1796501424-AshPESUBeoqmOLMHDgNe",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 12.504102107137442
+}

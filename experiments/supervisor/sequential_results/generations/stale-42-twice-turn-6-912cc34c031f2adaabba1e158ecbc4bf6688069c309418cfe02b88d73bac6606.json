@@ -1,0 +1,23 @@
+{
+  "key": "stale-42-twice-turn-6",
+  "sha256": "912cc34c031f2adaabba1e158ecbc4bf6688069c309418cfe02b88d73bac6606",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 23.242389960912988,
+  "reply": {
+    "id": "gen-1796604049-thRVNSuCVzT5SykHQZxo",
+    "object": "chat.completion",
+    "created": 1796604049,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper initially to ensure we can grasp the object\nopen_gripper()\n\n# Get poses of the cubes BEFORE grasping to avoid the held object confusing the detection\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Calculate target place position on top of the green cube\n# We use the green_pos obtained earlier\ntarget_red_pos = green_pos.copy()\n# Add half heights of both cubes plus a small clearance (1cm) to place it on top\ntarget_red_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.01\n\n# Calculate the offset from the red cube's center to the gripper's grasp position\ngrasp_offset = grasp_pos - red_pos\n\n# Absolute placement position for the gripper to achieve target_red_pos\nplace_pos = target_red_pos + grasp_offset\n\n# Place with vertical approach to safely drop it on top\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Move home to clear the view\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

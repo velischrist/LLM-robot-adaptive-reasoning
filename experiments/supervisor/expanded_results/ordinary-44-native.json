@@ -1,0 +1,50 @@
+{
+  "case": "ordinary",
+  "seed": 44,
+  "arm": "native",
+  "start": "f417bc4a187d22e6be1811c4169322ce2bd9c988d140f2fe0a9b115ad989d0e8",
+  "status": "finish",
+  "success": true,
+  "total_s": 109.61311757704243,
+  "measured_s": 109.61311757704243,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Get the poses and extents of the red and green cubes\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the placement position on top of the green cube\n# The z-coordinate is the top of the green cube plus half the height of the red cube, with a small clearance\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.01\n\n# Place the red cube\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(place_pos, place_quat, z_approach=0.1)\n\n# Release the red cube and return home\nopen_gripper()\nhome_pose()",
+  "initial_id": "gen-1796623747-VBUKa2XGryEhSiLnEFRh",
+  "turns": [
+    {
+      "request": "5ec1ee88c97961e804bd8e4bc5865b09f297a8c557568aa72e0b8ae3ec0e1f21",
+      "stage": "initial",
+      "key": "initial-44",
+      "id": "gen-1796623747-VBUKa2XGryEhSiLnEFRh",
+      "seconds": 23.49813451897353
+    },
+    {
+      "request": "217935c6f9c2d85bb2f40a5a0cfc2c87ee8f3d7c65cb7b7c2df0a7c7a5fa10b7",
+      "stage": "automatic",
+      "key": "ordinary-44-native-turn-1",
+      "id": "gen-1796623787-Zh7zCimqgD7Kc4ZPYGJw",
+      "seconds": 22.84882427402772
+    },
+    {
+      "request": "9a4340e5d4035ff46c275aefad1425542e72f77d003ee4865b5dae080ca36d69",
+      "stage": "automatic",
+      "key": "ordinary-44-native-turn-2",
+      "id": "gen-1796623818-g8g0qlKcWPAdjsLDyDsB",
+      "seconds": 25.39508645911701
+    },
+    {
+      "request": "4f5e0c3d3ee5ac10d9537e851609080b3360810b3ae2d748616ea650cd9cfbdd",
+      "stage": "automatic",
+      "key": "ordinary-44-native-turn-3",
+      "id": "gen-1796623851-uPwtCDl7eDjxshX66Jr1",
+      "seconds": 3.7956079291179776
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "df71ac45d3efc0bb40916102b9cb5ab5b22874897406219cca65f00be46a0e5e"
+}

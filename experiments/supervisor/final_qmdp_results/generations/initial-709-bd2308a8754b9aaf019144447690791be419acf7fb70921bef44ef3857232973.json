@@ -1,0 +1,23 @@
+{
+  "key": "initial-709",
+  "sha256": "bd2308a8754b9aaf019144447690791be419acf7fb70921bef44ef3857232973",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 29.689027678221464,
+  "reply": {
+    "id": "gen-1796676628-On6SRcTdCnH7A2r4jD4n",
+    "object": "chat.completion",
+    "created": 1796676628,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "import numpy as np\n\n# Get poses and bounding boxes to calculate the required heights\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a valid grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate placement position on top of the green cube\n# We add half the height of the green cube and half the height of the red cube\n# plus a small offset to prevent colliding into the green cube\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n\n# Approach and place the red cube\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

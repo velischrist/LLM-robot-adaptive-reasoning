@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-9-feedback-4",
+  "sha256": "7c5452e11e6618a27f7109dfe37bdf61af9a984d92f0269c55c30cac9a1258dc",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 29.00876821600832,
+  "reply": {
+    "id": "gen-1796511575-xYjkf058nDaumPpIg978",
+    "object": "chat.completion",
+    "created": 1796511575,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get the object poses for the red and green cubes\nred_pos, _, _ = get_object_pose(\"red cube\")\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Get grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it with a z-approach\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube up vertically to safely clear any obstacles\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n\n# Calculate placement position by shifting the grasp pose.\n# In X and Y, we shift by the distance between the cubes' centers.\n# In Z, we shift up by the full height of the green cube to sit on top of it.\nplace_pos = red_grasp_pos.copy()\nplace_pos[0] += (green_pos[0] - red_pos[0])\nplace_pos[1] += (green_pos[1] - red_pos[1])\nplace_pos[2] += green_bbox[2] + 0.002 # 2mm clearance for dropping\n\n# Move to the placement position over the green cube, entering from above\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.15)\n\n# Open the gripper to release the red cube onto the green cube\nopen_gripper()\n\n# Retreat upwards safely before going home\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n\n# Move the robot back to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "stale-47-probe-turn-2",
+  "sha256": "58314f79d6f7cb4b74d893d1becfb67411ed7332c6175ca843c7f5fa8fb174d2",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 12.034864324843511,
+  "reply": {
+    "id": "gen-1796624833-5WEDUp2W5BZdiBiWN50J",
+    "object": "chat.completion",
+    "created": 1796624833,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to ensure it is ready to grasp\nopen_gripper()\n\n# Sample a grasp pose for the red cube and move to it with a top-down approach\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\n\n# Close the gripper to pick up the red cube\nclose_gripper()\n\n# Get the bounding box extents for both cubes to accurately calculate the placement height\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate the placement position above the green cube\n# The z-offset accounts for half the height of both cubes plus a small margin to prevent collisions\nplace_z_offset = (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.01\nplace_pos = green_pos + np.array([0.0, 0.0, place_z_offset])\n\n# Move to the placement position with a standard gripper-down orientation\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(place_pos, down_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube on top of the green cube\nopen_gripper()\n\n# Safely return to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

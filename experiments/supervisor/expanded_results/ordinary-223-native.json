@@ -1,0 +1,50 @@
+{
+  "case": "ordinary",
+  "seed": 223,
+  "arm": "native",
+  "start": "ea44bb409eda8a5522ab9cce12606fdd2266a5f525878c33ff43fbcb39983b8d",
+  "status": "finish",
+  "success": true,
+  "total_s": 156.32917106011882,
+  "measured_s": 117.0330862661358,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 39.29608479398303
+  },
+  "initial_program": "import numpy as np\n\n# Get poses and extents of the cubes\npos_green, _, ext_green = get_object_pose('green cube', return_bbox_extent=True)\npos_red, _, ext_red = get_object_pose('red cube', return_bbox_extent=True)\n\n# Sample grasp pose for the red cube\npos_grasp, quat_grasp = sample_grasp_pose('red cube')\n\n# Grasp the red cube\nopen_gripper()\ngoto_pose(pos_grasp, quat_grasp, z_approach=0.1)\nclose_gripper()\n\n# Calculate placement position on top of the green cube\npos_place = pos_green.copy()\n# Z offset: top of green cube + half height of red cube + gripper offset from red cube center + small clearance\npos_place[2] += (ext_green[2] / 2) + (ext_red[2] / 2) + (pos_grasp[2] - pos_red[2]) + 0.005\n\n# Place the red cube\ngoto_pose(pos_place, quat_grasp, z_approach=0.1)\nopen_gripper()\n\n# Move to home pose\nhome_pose()",
+  "initial_id": "gen-1796628547-cM3USFVgzfC7FqnMQURh",
+  "turns": [
+    {
+      "request": "8c04249185dd23085bfe2cf06000200334743c60531c6c7a3493c183aae9f425",
+      "stage": "initial",
+      "key": "initial-223",
+      "id": "gen-1796628547-cM3USFVgzfC7FqnMQURh",
+      "seconds": 39.30425845598802
+    },
+    {
+      "request": "6f5e31c047f14ad69957fb82e36bafd6b1c05b8b02c63363dee7af7ec3b91555",
+      "stage": "automatic",
+      "key": "ordinary-223-native-turn-1",
+      "id": "gen-1796628857-0ENJfu1Vt82vCEzPOoLX",
+      "seconds": 50.51150317303836
+    },
+    {
+      "request": "1a262826f98b39cf22dfe322be8befb1abb2db3ccf029ef8a201f49517416a49",
+      "stage": "automatic",
+      "key": "ordinary-223-native-turn-2",
+      "id": "gen-1796628915-R7JPeVJxch2kOy6YoVev",
+      "seconds": 38.57266418496147
+    },
+    {
+      "request": "4a37ad3460e57f355208366422e7ccfcc2eef1eba411b27b18aa7ac59e532cd0",
+      "stage": "automatic",
+      "key": "ordinary-223-native-turn-3",
+      "id": "gen-1796628962-I830V3P2gCkzDah54NvP",
+      "seconds": 4.449000017018989
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "4016e27a573f5ecc3ffee3cd03aea03600bc8a236c3e2f9c8113ed5b0d8b79f2"
+}

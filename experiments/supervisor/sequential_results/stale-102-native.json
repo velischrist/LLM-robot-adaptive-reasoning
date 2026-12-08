@@ -1,0 +1,36 @@
+{
+  "case": "stale",
+  "seed": 102,
+  "arm": "native",
+  "start": "180b4c5435d42cda5361acb6de8a2275fa9cb82d3e0a769fed48b011546da121",
+  "status": "finish",
+  "success": true,
+  "total_s": 33.63419229001738,
+  "measured_s": 10.901460889959708,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 22.732731400057673
+  },
+  "initial_program": "import numpy as np\n\n# Open gripper before approaching the object\nopen_gripper()\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube with a z-approach to avoid collisions, then grasp it\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and bounding box extents for both cubes to calculate the stack height\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n_, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate the placement position:\n# Start with the green cube's position, then add half the height of the green cube\n# and half the height of the red cube to place it exactly on top. Added 1cm clearance.\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_ext[2] / 2) + (red_ext[2] / 2) + 0.01\n\n# Move to the placement position with a z-approach, then open the gripper\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+  "initial_id": "gen-1796606324-dJKx0Ep3582fzLqC2SU6",
+  "turns": [
+    {
+      "request": "775fe4a605e4f6cf76922349717a8e4ba29eba63ac0dfc4ee0e9779f3f8c661b",
+      "stage": "initial",
+      "key": "initial-102",
+      "id": "gen-1796606324-dJKx0Ep3582fzLqC2SU6",
+      "seconds": 22.74082842003554
+    },
+    {
+      "request": "969fbd7e3567dacacde0f4f95167522a39a09be3cae904f9f8c9437c3e38ed1d",
+      "stage": "automatic",
+      "key": "stale-102-native-turn-1",
+      "id": "gen-1796606399-9goRLKPSFJfEoQcQtkIZ",
+      "seconds": 3.536960331024602
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "8a4f4a955b2d945169fccd63cc92b2c118f28ae27026cf585e29cba0355794c2"
+}

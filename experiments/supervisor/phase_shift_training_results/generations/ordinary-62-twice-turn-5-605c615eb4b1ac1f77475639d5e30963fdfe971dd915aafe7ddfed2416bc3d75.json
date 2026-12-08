@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-62-twice-turn-5",
+  "sha256": "605c615eb4b1ac1f77475639d5e30963fdfe971dd915aafe7ddfed2416bc3d75",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 68.5033945790492,
+  "reply": {
+    "id": "gen-1796614170-J6K4I7gyp81bi38cPSqM",
+    "object": "chat.completion",
+    "created": 1796614170,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get the positions and bounding box extents of the cubes\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Use a standard top-down orientation to ensure safe and reliable grasping\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Grasp the red cube slightly above its center to avoid table collisions\ngrasp_pos = red_pos.copy()\ngrasp_pos[2] += 0.005\n\n# Execute the pick\nopen_gripper()\ngoto_pose(grasp_pos, down_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the target placement position for the gripper\n# We must account for the half-extents of both cubes to stack them,\n# plus the 0.005 offset we added to the grasp, plus a 0.01m clearance drop.\nplace_pos = green_pos.copy()\nplace_pos[2] += (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.015\n\n# Execute the place\ngoto_pose(place_pos, down_quat, z_approach=0.1)\nopen_gripper()\n\n# Return to safe pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

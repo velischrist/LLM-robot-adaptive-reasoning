@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-9-feedback-1",
+  "sha256": "fe52b7d2aea298ddbde2ed73258c681995b4062318c858744f167d6150430aa7",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 48.273937122896314,
+  "reply": {
+    "id": "gen-1796511461-Wmjn4kVYRs7F9GNq0k5i",
+    "object": "chat.completion",
+    "created": 1796511461,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get grasp pose and bounding box for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n_, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Get the pose and bounding box of the green cube\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Move to the red cube and grasp it with a z-approach\ngoto_pose(red_pos, red_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube up vertically to safely clear any obstacles\ngoto_pose(red_pos + np.array([0.0, 0.0, 0.15]), red_quat)\n\n# Calculate placement position (on top of the green cube)\nplace_pos = green_pos.copy()\n# The exact stacking height is the green center + green half-height + red half-height\nplace_pos[2] = green_pos[2] + (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n\n# Move to the placement position over the green cube, entering from above\ngoto_pose(place_pos, red_quat, z_approach=0.15)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Retreat upwards safely before going home\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.15]), red_quat)\n\n# Move the robot back to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

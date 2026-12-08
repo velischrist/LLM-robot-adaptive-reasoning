@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 801,
+  "arm": "native",
+  "start": "01057125abf30086027a96eb7b88760f714ed189e184fe0a2da4dba501dd76f5",
+  "status": "finish",
+  "success": false,
+  "total_s": 67.77722738566808,
+  "measured_s": 35.90050655184314,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 31.876720833824947
+  },
+  "initial_program": "import numpy as np\n\n# Get object poses and bounding boxes\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Grasp the red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate the target TCP position for placement\n# The new center of the red cube should be directly above the green cube\nnew_red_pos = np.copy(green_pos)\nnew_red_pos[2] += (green_bbox[2] / 2.0 + red_bbox[2] / 2.0)\n\n# The TCP offset from the red cube's center remains constant\ntcp_offset = grasp_pos - red_pos\ntarget_tcp = new_red_pos + tcp_offset\n\n# Place the red cube\ngoto_pose(target_tcp, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+  "initial_id": "gen-1796677021-KkhnFThTFXfBg8OaNug4",
+  "turns": [
+    {
+      "request": "e463cfe584c6a24599d96e9ac1df6287111a3ae5016525ef382c56e8cebd93bd",
+      "stage": "initial",
+      "key": "initial-801",
+      "id": "gen-1796677021-KkhnFThTFXfBg8OaNug4",
+      "seconds": 31.884855972835794
+    },
+    {
+      "request": "ceb791c6e29bcab349c6582820eab16cbbcc2c8a4f1e31c61e48a068da4690ba",
+      "stage": "automatic",
+      "key": "ordinary-801-native-turn-1",
+      "id": "gen-1796677260-K1eMxezpdTygTEhgaBvi",
+      "seconds": 28.063820416806266
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "15477f5e6c96baa96f7147ccb896315abc6d6e079134522b6c138b7f7b78e27f"
+}

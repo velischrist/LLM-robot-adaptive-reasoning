@@ -1,0 +1,50 @@
+{
+  "case": "ordinary",
+  "seed": 228,
+  "arm": "native",
+  "start": "32d9dfdde1ec4e1209280ba17e26d5c2cb64d8e6af07202babd9bd2cebc6f12d",
+  "status": "finish",
+  "success": true,
+  "total_s": 91.83501586108468,
+  "measured_s": 91.83501586108468,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Sample a grasp pose for the red cube\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\ngoto_pose(red_pos, red_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the position and extent of the green cube to determine placement height\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the place position using the X and Y of the green cube\n# For the Z coordinate, we lift the original red grasp height by the height of the green cube\nplace_pos = np.array([green_pos[0], green_pos[1], red_pos[2] + green_ext[2]])\n\n# Move to the place position above the green cube\ngoto_pose(place_pos, red_quat, z_approach=0.1)\n\n# Open the gripper to drop the red cube\nopen_gripper()\n\n# Return to the home position safely\nhome_pose()",
+  "initial_id": "gen-1796630025-Y9oZ2MUxoDYGIy2jABl6",
+  "turns": [
+    {
+      "request": "1e30459a5466e5212b82ab8116b5ae60eb4a6351ffaf9944a8f855af2af9b049",
+      "stage": "initial",
+      "key": "initial-228",
+      "id": "gen-1796630025-Y9oZ2MUxoDYGIy2jABl6",
+      "seconds": 27.85985583299771
+    },
+    {
+      "request": "982a6dbcf0135487d8fc002d0c8d5804b0fd96a824d43ae1a7fa674f4b67c766",
+      "stage": "automatic",
+      "key": "ordinary-228-native-turn-1",
+      "id": "gen-1796630060-hVQf1nQH94huB6RNSjs3",
+      "seconds": 21.16743905004114
+    },
+    {
+      "request": "a248d340a8448173f011952e23ae18224269dcb84f8ecb8cd113a0a5b6471b0e",
+      "stage": "automatic",
+      "key": "ordinary-228-native-turn-2",
+      "id": "gen-1796630088-qwXNhG7ty0eflGeuhWoY",
+      "seconds": 18.940382567001507
+    },
+    {
+      "request": "cd93e4d8a9f62fa0a55161456e319723e945549b6894496974f03c2a3a63db8b",
+      "stage": "automatic",
+      "key": "ordinary-228-native-turn-3",
+      "id": "gen-1796630113-ZqWsQ7JNXQEkNxugsVyG",
+      "seconds": 3.8730470810551196
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "3a0a6f0baf02da25d043bcfc4d8b97cbb2073d67ae5d7f5d2d282cdceac774e5"
+}

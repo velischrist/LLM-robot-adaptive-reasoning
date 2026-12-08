@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-9-feedback-3",
+  "sha256": "48a6723b47cc38523a038b8a9e8fe22b9606bd48c689b67686b9d7808469808f",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 27.48674313700758,
+  "reply": {
+    "id": "gen-1796511540-JkrIk2MbESTrjaTTIu15",
+    "object": "chat.completion",
+    "created": 1796511540,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get object center pose and bounding box for the red cube\nred_pos_obj, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Get grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Calculate the offset between the object center and the grasp position\ngrasp_offset = red_grasp_pos - red_pos_obj\n\n# Move to the red cube and grasp it with a z-approach\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube up vertically to safely clear any obstacles\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n\n# Get the pose and bounding box of the green cube\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate target position for the red cube's center\ntarget_obj_center = green_pos.copy()\ntarget_obj_center[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005  # 5mm drop clearance\n\n# Calculate the required gripper position by adding the grasp offset to the target object center\nplace_pos = target_obj_center + grasp_offset\n\n# Move to the placement position over the green cube, entering from above\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.15)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Retreat upwards safely before going home\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n\n# Move the robot back to the home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

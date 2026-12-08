@@ -1,0 +1,23 @@
+{
+  "key": "shifted-60-twice-turn-5",
+  "sha256": "52e2eb7d72f9ed4e93cf9788269fbb1884f9712abd00bae7bccabf23c0784840",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 147.42353089503013,
+  "reply": {
+    "id": "gen-1796613042-Sbo4XXYJWSECkfWh235N",
+    "object": "chat.completion",
+    "created": 1796613042,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open gripper to start\nopen_gripper()\n\n# Get poses for both objects before moving anything\nred_pos, _, red_extent = get_object_pose('red cube', return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose('green cube', return_bbox_extent=True)\nred_grasp_pos, red_grasp_quat = sample_grasp_pose('red cube')\n\n# Calculate the target placement position for the red cube.\n# We use green_pos for the XY coordinates.\n# For the Z coordinate, instead of relying on green_pos[2] (which appears to have a depth estimation error),\n# we assume both cubes are currently resting on the same flat table. \n# Therefore, we can find the proper stacking height by taking the red cube's current Z \n# and adding the green cube's height, plus a small 5mm drop clearance.\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] = red_pos[2] + green_extent[2] + 0.005\n\n# Calculate the target end-effector grasp position based on the relative offset\n# between the red cube's center and the grasp position.\ngrasp_offset = red_grasp_pos - red_pos\ntarget_grasp_pos = target_red_pos + grasp_offset\n\n# Pick up the red cube\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube safely\ngoto_pose(red_grasp_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n\n# Move to the calculated drop position over the green cube\ngoto_pose(target_grasp_pos, red_grasp_quat, z_approach=0.1)\n\n# Release the red cube\nopen_gripper()\n\n# Move up safely to avoid knocking the stack over\ngoto_pose(target_grasp_pos + np.array([0.0, 0.0, 0.2]), red_grasp_quat)\n\n# Return to safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

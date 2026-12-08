@@ -1,0 +1,23 @@
+{
+  "key": "stale-34-replan-turn-1",
+  "sha256": "7a52aaef54e17ba6644db04971d15905676db06a13bcc3a1308c214847aa31cc",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 53.43140374706127,
+  "reply": {
+    "id": "gen-1796600768-M3HIHFYb960lM6GBCKXV",
+    "object": "chat.completion",
+    "created": 1796600768,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Recovered from previous stdout\nred_grasp_pos = np.array([0.70190464, -0.00815716, -0.107016])\nred_grasp_quat = np.array([-0.16831343,  0.14627837,  0.97451378, -0.02441392])\nred_pos_old = np.array([0.71275801,  0.00422193, -0.09242796])\nred_ext = np.array([0.06539136, 0.06528106, 0.03201748])\n\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the target position for the red cube's center\ntarget_red_pos = green_pos.copy()\n# Place the red cube so its bottom rests on the top of the green cube, with a small safety clearance\ntarget_red_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.01\n\n# Calculate the gripper's target pose by adding the grasp offset relative to the red cube's center\nplace_pos = target_red_pos + (red_grasp_pos - red_pos_old)\n\n# Place the red cube\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# Move safely out of the way\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

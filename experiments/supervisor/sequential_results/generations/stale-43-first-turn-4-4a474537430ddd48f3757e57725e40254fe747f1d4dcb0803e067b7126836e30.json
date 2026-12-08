@@ -1,0 +1,23 @@
+{
+  "key": "stale-43-first-turn-4",
+  "sha256": "4a474537430ddd48f3757e57725e40254fe747f1d4dcb0803e067b7126836e30",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 49.48800487210974,
+  "reply": {
+    "id": "gen-1796604226-on0oEwPobfO8laoUNCZr",
+    "object": "chat.completion",
+    "created": 1796604226,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Move to a safe home pose before starting\nhome_pose()\n\n# Open the gripper fully to prepare for grasping\nopen_gripper()\n\n# Get object poses and dimensions\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube using z_approach for a precise top-down grasp motion\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\n\n# Close the gripper to grasp the red cube securely\nclose_gripper()\n\n# Lift the red cube straight up to avoid collisions during transit\ngoto_pose(grasp_pos + np.array([0.0, 0.0, 0.15]), grasp_quat)\n\n# Calculate the offset between the gripper TCP and the red cube's center\n# This ensures we place the object exactly where we want it, regardless of the grasp point\noffset = grasp_pos - red_pos\n\n# Calculate the target object position for the red cube (on top of the green cube)\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] = green_pos[2] + (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005\n\n# Calculate the target TCP position by applying the offset\ntarget_tcp_pos = target_red_pos + offset\n\n# Move to the calculated placement position above the green cube\ngoto_pose(target_tcp_pos, grasp_quat, z_approach=0.15)\n\n# Open the gripper to release the red cube onto the green cube\nopen_gripper()\n\n# Lift the gripper straight up to avoid knocking the cube over\ngoto_pose(target_tcp_pos + np.array([0.0, 0.0, 0.15]), grasp_quat)\n\n# Return to home pose safely\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

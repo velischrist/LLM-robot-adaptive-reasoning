@@ -1,0 +1,221 @@
+\documentclass{article}
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,amsmath,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\title{Learning When to Replan in LLM-Controlled Robot Manipulation}
+\author{Velissarios Christodoulou\\Stanford University\\\texttt{veli@stanford.edu}}
+\begin{document}
+\maketitle
+\begin{abstract}
+CaP-X uses a language model to write programs that control a robot. 
+A single program may guide a robotic arm through an entire task. 
+However, this is not a flexible approach. A sequence of instructions might 
+become obsolete if there is an unexpected change in the environment, 
+such as an object moving or the gripper failing to catch an object. 
+If a person slides a bin aside while the robot picks up a part, the program 
+may still try to place the part where the bin used to be. What if the robot could
+predict the failure and re-plan? We model this problem as a partially observable Markov decision process (POMDP).
+The supervisor sees the planned motion and recent camera readings. It can let the motion run or ask the planner for a replacement. 
+Replanning takes time, but it can save the robot from attempting a placement that will miss. 
+We train three supervisors (QMDP, FIB, and fitted Q-learning) to make this choice for a simulated arm stacking two cubes.
+We compare each supervisor with native CaP-X on six layouts, testing each layout once with the target cube stationary 
+and once with it shifted. QMDP and FIB each completed the same 8 of 12 stacks as native CaP-X and reduced mean episode time from 121.4 to 111.7 seconds, a saving of 9.6 seconds (7.9\%) per attempt. 
+\end{abstract}
+
+\section{Introduction}
+CaP-X uses a language model to write Python programs that control a robot \citep{capx}. Each program can read from a camera, move the arm, and open or close the gripper. This approach is called \emph{code as policies} \citep{liang}. For example, a program can measure the position of a bin, pick up a part, and place it at the saved position all in one program.
+
+Now let's imagine the same program running at a shared workbench. While the robot picks up a part, someone slides the bin aside to make room for a tool. The robot still has the position it read a moment ago. If it carries out the remaining commands, it can execute every line correctly and still leave the part on the bench. 
+
+The robot could avoid this mistake if it noticed, before moving its arm, that the saved bin position no longer matches the true one. It could then ask for a new plan while it still held the part. If the bin was still in place, the original program could simply finish without re-planning, saving the extra wait. 
+
+What if the robot had a supervisor to make this choice? Given the next motion and the latest camera reading, the supervisor could choose \textbf{Continue} to run the motion or \textbf{Replan} to cancel it and ask the planner for a new program. We ask whether the supervisor can learn when replanning is worth the wait.
+
+We study this question in CaP-X using a simulated arm that places a red cube on a green one \citep{capx}. On the same starting layout, we can leave the green cube in place or shift it slightly during execution, just like a person could move a target bin. CaP-X already requests feedback when a block of code ends or raises an error. Our supervisor checks each motion and gripper command and can interrupt a pending carry (Figure~\ref{fig:choice}). To train it, we collect trajectories by trying Continue and Replan from the same point and record whether each choice leads to a successful stack and how long it takes.
+
+We compare three learned supervisors with native CaP-X on 12 stacking attempts. QMDP and FIB made the same decisions. They let every carry proceed when the target green cube did not move, and interrupted three carries when it moved. Native CaP-X eventually completed those three stacks too through its feedback loop, but early replanning finished sooner by interrupting the first program early. In summary, QMDP and FIB matched native Cap-X success rate while reducing mean episode time by 9.6 seconds, improving the frontier of success vs time. 
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,action/.style={draw,rounded corners=2pt,align=center,text width=4.8cm,minimum height=1.35cm,inner sep=5pt},arr/.style={-{Stealth[length=2mm]}}]
+\node[align=center,inner sep=2pt] (obs) {\textbf{The robot is about to carry the red cube}\\
+The program still aims for the green cube's old position.\\
+The camera now sees the green cube in a different spot.};
+\node[action,below=7mm of obs.south,xshift=-29mm] (c) {\textbf{Continue}\\Move the hand toward the\\green cube's old position.};
+\node[action,below=7mm of obs.south,xshift=29mm] (r) {\textbf{Replan}\\Cancel the carry and ask CaP-X for a new plan using the current image.};
+\draw[arr] (obs.south) -- ++(0,-3mm) -| (c.north);
+\draw[arr] (obs.south) -- ++(0,-3mm) -| (r.north);
+\end{tikzpicture}
+\caption{The supervisor chooses before the hand moves. Continuing avoids a planner call but risks placing red beside green. Replanning takes time but gives the robot a chance to correct its aim.}
+\label{fig:choice}
+\end{figure}
+
+\section{Related work}
+In Code as Policies, a language model writes a program that can look at the scene and move the robot \citep{liang}. A program could look for a bin just before placing a part in it. It could also look only once, when it first sees the bin. If the bin stays still, both programs have the same destination. If someone moves the bin during pickup, the second program will still aim for the old spot.
+
+Inner Monologue showed that telling a language model what happened after an action can help it decide what the robot should do next \citep{inner}. CaP-X gives its planner this chance when a block of code ends or hits an error \citep{capx}. For example, the planner can see a missed placement and write code to try again. Our question is whether it helps to call that same planner one step earlier, while the robot can still avoid the miss.
+
+A planner call also takes time. PACE adjusts how much reasoning a robot does and lets it plan while it acts \citep{pace}. In our experiment, the arm waits for the planner to answer. We compare three ways to decide whether that wait is worthwhile. Fitted Q-learning learns from what happened when we tried each choice \citep{ernst}. QMDP and the fast informed bound (FIB) use a model of what might happen next \citep{adm}.
+
+\section{Task and methods}
+We ask a simulated Franka arm to pick up a red cube, place it on a green cube, and let go. Both cubes start on the table. We call one pair of starting positions a \emph{layout}. For each layout, we give the robot the same initial program twice. On one run, green stays in place. On the other, green moves 6 cm sideways three simulation seconds after the cubes settle. The simulator pauses while the planner thinks, but we count that wait in the total time.
+
+\subsection{The supervisor's decision problem}
+Consider the moment just after the gripper closes. The program has chosen where to carry the red cube, but the robot may have missed the grasp or green may have moved. Should it go ahead with the carry? We model this choice as a partially observable Markov decision process (POMDP).
+
+\paragraph{State.} The state describes what is actually happening. It includes where both cubes are, whether the gripper holds red, where the program plans to take it, and whether green is still due to move. The supervisor can see only part of this state.
+
+\paragraph{Observation.} Before a carry, the supervisor looks at the next command and what happened on the last tool call. It also checks whether the gripper appears to hold red and whether the move still aims at green. For example, suppose the hand is about to move 8 cm to the right. If red moves with the hand, where will it end up? The supervisor compares that spot with where the camera sees green. It can spot a bad destination even when the camera cannot tell whether the grasp succeeded.
+
+\paragraph{Belief.} To keep track of what it cannot see, the model learns two hidden modes from patterns in the training runs. We give it no labels for these modes, such as a successful grasp. Its belief is a probability for each mode. After each choice, the model predicts how likely each mode is. When a new reading arrives, it gives more weight to the mode that better explains it. This lets two carries with the same camera reading get different scores if the earlier readings or actions differed.
+
+\paragraph{Actions.} The supervisor checks every motion and gripper command. After the gripper closes, it can interrupt the first move of at least 4 cm sideways while the gripper is still closed. At that point it has two choices.
+\begin{itemize}
+\item \textbf{Continue.} Run the planned move. The program then goes on to its next instruction.
+\item \textbf{Replan.} Stop before the hand moves. Send CaP-X the current image, the code, and the move we stopped. If the move aims at an old target, also send the latest cube readings and ask the planner to check the grasp and locate green again. The planner can end the attempt or write new code. If it writes code, the robot runs the first new motion before the supervisor checks again.
+\end{itemize}
+
+\paragraph{Transitions.} What happens after a choice? The program may reach another carry, finish with red stacked on green, or end with the cubes unstacked. During training, we try both choices from the same point in selected runs and record which outcome follows.
+
+\paragraph{Reward.} The robot earns one point if the stack is standing at the end and zero otherwise. We subtract $0.1/138.29$ points for each second the attempt takes, including time spent waiting for the planner and trying again after a miss. With this reward, a replan can pay off in two ways. It can save a stack that would have failed, or it can finish a successful stack sooner.
+
+\subsection{Three ways to choose an action}
+We trained the three methods on the same 23 layouts, with one initial program per layout. At some carries, we ran the program twice from the same point. We let the robot continue on one run and asked it to replan on the other. We counted the decisions leading up to that point only once. This gave us 70 paths with 196 carry decisions (Figure~\ref{fig:training}).
+
+Each method scores Continue and Replan by estimating the chance of a stack and subtracting the time cost. We start future scores at zero and update them eight times. This lets a later outcome affect the score of an earlier choice.
+
+\paragraph{Fitted Q-learning.} This method learns a score directly from the training runs. Let $x$ describe what the supervisor knows now, including its observation, its belief, and whether this is the first carry or a later one. Let $r$ be the reward up to the next carry or the end of the run. On each pass, we fit one regularized linear regression per action. On pass $k+1$, the score we fit to is
+\[
+ y = r + \begin{cases}
+       \max_{a' \,\mathrm{allowed}} Q_k(x',a') & \text{if another carry follows},\\
+       0 & \text{if the episode ends}.
+     \end{cases}
+\]
+If the run ends in a stack, the score for this last choice is one minus the time cost. If the robot reaches another carry, $x'$ describes that decision. We add the best score from the previous pass among the actions we have enough data to try there.
+
+\paragraph{QMDP.} QMDP uses a model learned from the runs. In this model, a state $s$ consists of the hidden mode and the carry stage. For each action $a$, the model estimates its immediate reward $R(s,a)$ and the probability $P(s'|s,a)$ of reaching another carry in state $s'$. QMDP updates its score for action $a$ in state $s$ using
+\[
+ q_{k+1}(s,a)=R(s,a)+\sum_{s'}P(s'|s,a)\max_{a'}q_k(s',a').
+\]
+To score a future carry, QMDP assumes the robot will know its hidden mode by then. That is why it can choose the best action separately for each $s'$. At the current carry, the robot still has only its belief $b$. It averages the scores using those probabilities, $Q(b,a)=\sum_s b(s)q_8(s,a)$. The reward for ending in a stack is already part of $R$.
+
+\paragraph{FIB.} FIB uses the same model and asks what the robot might actually see at the next carry. Let $O(o|s')$ be the chance of getting reading $o$ in state $s'$. FIB scores each action using
+\[
+ q_{k+1}(s,a)=R(s,a)+\sum_o \max_{a'}\sum_{s'}P(s'|s,a)\,O(o|s')\,q_k(s',a').
+\]
+Two hidden modes can give the same reading. If they do, FIB has to choose one next action for that reading. Like QMDP, it averages its final scores using the current belief. For all three methods, we use the same rule when training examples are scarce. The supervisor continues unless each action was tried on at least two layouts with the same observation and carry stage.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.048cm,y=.46cm,font=\small]
+\foreach \row/\labeltext/\c/\r in {5/Aligned with unchanged target/116/17,4/Misses unchanged target/26/7,3/Aims at old target/10/7,2/Target unclear/7/2,1/Other mismatch after shift/3/0,0/Aligned with shifted target/1/0}{
+  \node[anchor=east] at (-2,\row) {\labeltext};
+  \fill[blue!50!black] (0,\row-.22) rectangle (\c,\row+.22);
+  \fill[orange!80!black] (\c,\row-.22) rectangle (\c+\r,\row+.22);
+  \node[anchor=west] at (\c+\r+1,\row) {\c\ / \r};
+}
+\node[anchor=west] at (0,6) {\textcolor{blue!50!black}{Continue} / \textcolor{orange!80!black}{Replan} (training decisions)};
+\end{tikzpicture}
+\caption{What the supervisor saw during training. Each bar shows how often we tried Continue and Replan for one kind of reading. In 133 of the 196 decisions the move aimed at a target that appeared unchanged. In 17 it aimed where the target used to be.}
+\label{fig:training}
+\end{figure}
+
+\section{Experimental design}
+We used six validation cases from three layouts to set how much better Replan had to score before the supervisor would interrupt. For QMDP and FIB, the required margin was 0.025 reward points. For fitted Q-learning, it was zero. We kept these settings fixed and tested on six layouts separate from training and validation. Each test layout gave us two cases, one with green stationary and one with green shifted. Within a case, every method started with the same cube positions, robot state, and program.
+
+Native CaP-X and all three supervisors used the same language model. The supervisors also shared one set of recovery instructions. We refined those instructions using the three shifted cases where QMDP interrupted. The layouts used to train the supervisors were separate. We counted a success only if red was still stacked on green when the attempt ended. We timed every attempt, including failures, from the first planner call to the end. Looking at the scene, checking each action, moving the arm, and waiting for the planner all counted.
+
+We ran all three QMDP replans in the simulator. We also reran the other nine cases with QMDP checking each action. In each of those nine, the simulator ended in exactly the same state as native CaP-X. When two supervisors chose the same actions for a whole run, we used that run's outcome and time for both. Fitted Q-learning chose a different action in one more case, so we ran that case separately. Whenever we reused a planner response, we counted its original wait time.
+
+To estimate uncertainty in the average time difference, we drew six layouts with replacement 10,000 times. We kept the two cases from each layout together.
+
+\section{Results}
+\paragraph{Success and time.} QMDP, FIB, and native CaP-X stacked the cubes in the same eight cases. What changed was how long they took. QMDP and FIB averaged 111.7 seconds per attempt, compared with 121.4 for native CaP-X (Table~\ref{tab:handoff}). Using the times before rounding, this saves 9.6 seconds per attempt, or 7.9\%. Fitted Q-learning interrupted once more and completed seven stacks.
+
+\begin{table}[ht]
+\caption{Stacks and average time across all 12 attempts, including failures. An early replan is a planner call the supervisor makes before a motion.}
+\label{tab:handoff}\centering\small
+\begin{tabular}{lrrr}\toprule
+Policy & Stacks & Mean seconds & Early replans\\\midrule
+Native CaP-X & 8/12 & 121.4 & 0\\
+QMDP & 8/12 & 111.7 & 3\\
+FIB & 8/12 & 111.7 & 3\\
+Fitted Q-learning & 7/12 & 116.7 & 4\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{When did the supervisor replan?} QMDP had 27 chances to interrupt a carry. It chose Continue 24 times. It continued on all 15 when green stayed put. When green moved, it continued on nine and stopped three. All three stops came just after the gripper closed. The camera could not tell whether the gripper held red, but the program was about to move the hand toward green's old position. FIB made the same choices. Table~\ref{tab:conditions} shows the results for each condition.
+
+\begin{table}[ht]
+\caption{How the methods did when green stayed put and when it moved. Each entry gives the number of stacks in six attempts and the average time for those six attempts.}
+\label{tab:conditions}\centering\small
+\begin{tabular}{lrrr}\toprule
+Target & Native CaP-X & QMDP and FIB & Fitted Q-learning\\\midrule
+Stationary & 4/6,\enspace 114.4 s & 4/6,\enspace 114.2 s & 3/6,\enspace 124.2 s\\
+Shifted & 4/6,\enspace 128.3 s & 4/6,\enspace 109.3 s & 4/6,\enspace 109.3 s\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.068cm,y=.54cm,font=\small]
+\foreach \t in {90,110,130,150,170}{
+  \draw[gray!35] (\t,-.35) -- (\t,2.4);
+  \node[below] at (\t,-.35) {\t};
+}
+\foreach \row/\name/\native/\q/\outcome in {2/Empty grasp/110.9/121.6/10.7 s slower,1/High target reading/175.4/117.9/57.6 s faster,0/Stack on first release/165.7/98.4/67.3 s faster}{
+  \node[anchor=east] at (88,\row) {\name};
+  \draw[gray,thick] (\q,\row) -- (\native,\row);
+  \fill[blue!50!black] (\q,\row) circle[radius=2.6pt];
+  \draw[fill=white,thick] (\native,\row) circle[radius=2.6pt];
+  \node[anchor=west] at (178,\row) {\outcome};
+}
+\node at (133,3) {$\bullet$ QMDP \qquad $\circ$ Native};
+\node at (133,-1.7) {Full episode time (seconds)};
+\end{tikzpicture}
+\caption{Each row compares the time for the same attempt with and without QMDP. Both methods eventually stacked the cubes in all three cases. From top to bottom, QMDP's first new plan picked up a cube the gripper had missed, aimed too high, and completed the stack on its first try.}
+\label{fig:times}
+\end{figure}
+
+\paragraph{What changed after an interruption?} Across the three cases where QMDP interrupted, it averaged 112.6 seconds and native CaP-X averaged 150.7 seconds. That is 38.1 seconds saved per attempt in this group, but the three cases played out differently (Figure~\ref{fig:times}). In one, the gripper had closed without picking up red. Both systems tried again, and native finished sooner. Figure~\ref{fig:example} shows the largest saving. Here the gripper did hold red. QMDP stopped the carry toward the old target, and the new program placed red on green on its first try. Native CaP-X missed the first placement and had to call the planner several more times.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{shifted-carry.png}
+\caption{Both rows replay recorded motions from the same starting program. The dashed ring marks where green started. The arrow shows its 6 cm shift. At step 108, just before the carry, native CaP-X continued (top) and QMDP replanned (bottom). The last column shows where the original and replacement programs each left red. Native needed four automatic feedback calls to finish, taking 165.7 s in total. QMDP needed one early replan and one automatic confirmation, taking 98.4 s.}
+\label{fig:example}
+\end{figure}
+
+\paragraph{Where did the policies fail?} In all four cases where native CaP-X failed, QMDP let the program continue. Twice the planner wrote repair code but left out the required \texttt{REGENERATE} marker. CaP-X stopped before it could run that code. In another case the planner said it was done while red was still on the table. The last case ran for the full 1,500 simulation steps without a stack. Fitted Q-learning lost one more stack. It stopped the fourth carry even though green had stayed put and the carry appeared to aim at it. Native finished in 167.0 seconds. With fitted Q-learning, the robot reached the step limit after 225.3 seconds with the cubes unstacked.
+
+\section{Discussion and limitations}
+When green moved, both QMDP and native CaP-X completed four of six stacks. QMDP saved 19.0 seconds per attempt across those six cases. It could skip a carry toward the old target and start the repair sooner. When green stayed put, QMDP let the program run and took about as long as native CaP-X. Fitted Q-learning showed the risk of calling too soon. Its extra call interrupted a program that finished the stack on its own in the native run.
+
+Why did QMDP replan when it was unsure about the grasp? We had five training layouts where the gripper had just closed, the grasp was unclear, and the carry aimed at the old target. We tried both choices on each layout. Twice, Continue failed and Replan stacked the cubes. On two layouts both choices worked, and on one both failed. These examples gave the supervisor a reason to interrupt even though it could not tell exactly what had gone wrong. On the three test cases where it interrupted, native CaP-X eventually recovered too.
+
+How much time would we save on new layouts? We tested only six. Our paired 95\% bootstrap interval ranged from QMDP finishing 21.9 seconds faster on average to 1.8 seconds slower. We also used the three cases where QMDP interrupted to improve the planner's recovery instructions. With more compute, we could keep those instructions fixed and test on new layouts. We could also try both choices several times from the same grasp to see how much the result depends on the plan the model writes. A harder test would be restacking, where green starts on top of red and the robot has to move it first.
+
+
+\section{Conclusion}
+Think back to the robot placing a part in a bin. If the bin is still where the program last saw it, the robot can finish the job without waiting for another plan. If someone has moved the bin, the best time to notice may be while the robot still holds the part. Can a supervisor learn when it is worth stopping?
+
+In our stacking experiment, QMDP and FIB let all 15 carries go ahead when the green cube stayed put. When it moved, they stopped three carries aimed at its old position. Native CaP-X eventually stacked the cubes in all three cases too, but asking for a new plan before the carry helped the robot finish sooner in two of them. Across all 12 attempts, QMDP and FIB completed the same eight stacks as native CaP-X and saved 9.6 seconds per attempt on average.
+
+The next question is whether a supervisor can learn when to step in across a wider range of tasks. With more compute, we could train on more programs and try both choices several times from the same point. We could then keep the supervisor and its recovery instructions fixed and test them on new layouts and disturbances. The goal is for a robot to follow a useful program and still be able to change course when something unexpected happens.
+
+\section*{AI disclosure}
+We used Codex and Claude Code to help write the project code. We used ChatGPT and Codex to brainstorm ideas, analyze the results, plan and structure the paper, and typeset it in LaTeX. 
+
+\begin{thebibliography}{6}
+\bibitem{liang} J. Liang et al. \href{https://code-as-policies.github.io/}{Code as Policies: Language Model Programs for Embodied Control}. arXiv:2209.07753, 2022.
+\bibitem{capx} L. Fu et al. \href{https://proceedings.mlr.press/v306/fu26u.html}{CaP-X: A framework for benchmarking and improving coding agents for robot manipulation}. ICML, 2026.
+\bibitem{inner} W. Huang et al. \href{https://innermonologue.github.io/}{Inner Monologue: Embodied reasoning through planning with language models}. Conference on Robot Learning, 2022.
+\bibitem{pace} Y. Huang et al. \href{https://arxiv.org/abs/2608.03034}{PACE: Adaptive budget allocation for time-efficient embodied planning}. arXiv:2608.03034, 2026.
+\bibitem{ernst} D. Ernst, P. Geurts, and L. Wehenkel. \href{https://www.jmlr.org/papers/v6/ernst05a.html}{Tree-based batch mode reinforcement learning}. JMLR 6, 503--556, 2005.
+\bibitem{adm} M. J. Kochenderfer, T. A. Wheeler, and K. H. Wray. \href{https://algorithmsbook.com/decisionmaking/}{Algorithms for Decision Making}. MIT Press, 2022.
+\end{thebibliography}
+
+\end{document}

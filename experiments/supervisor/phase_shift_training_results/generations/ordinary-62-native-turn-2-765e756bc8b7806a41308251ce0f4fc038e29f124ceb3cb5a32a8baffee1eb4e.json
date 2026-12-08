@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-62-native-turn-2",
+  "sha256": "765e756bc8b7806a41308251ce0f4fc038e29f124ceb3cb5a32a8baffee1eb4e",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 124.82251992914826,
+  "reply": {
+    "id": "gen-1796613721-LYglx7vmapYPSL9QxtqF",
+    "object": "chat.completion",
+    "created": 1796613721,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\ndef quat_inv(q):\n    \"\"\"Inverse of a unit quaternion in WXYZ format.\"\"\"\n    return np.array([q[0], -q[1], -q[2], -q[3]])\n\ndef quat_apply(q, v):\n    \"\"\"Rotate vector v by quaternion q (WXYZ).\"\"\"\n    q_vec = q[1:]\n    t = 2.0 * np.cross(q_vec, v)\n    return v + q[0] * t + np.cross(q_vec, t)\n\n# Get current poses\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the offset of the object's center relative to the gripper in the local frame\noffset_world = red_pos - grasp_pos\noffset_local = quat_apply(quat_inv(grasp_quat), offset_world)\n\n# Calculate target position for the red cube's center to be on top of the green cube\ntarget_obj_pos = green_pos.copy()\ntarget_obj_pos[2] += (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.005\n\n# We use a purely downward orientation for placing to ensure the cube rests flat\nplace_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Calculate the required gripper position to place the object exactly at target_obj_pos\nplace_pos = target_obj_pos - quat_apply(place_quat, offset_local)\n\n# Pick up the red cube\nopen_gripper()\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Place the red cube\ngoto_pose(place_pos, place_quat, z_approach=0.1)\nopen_gripper()\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

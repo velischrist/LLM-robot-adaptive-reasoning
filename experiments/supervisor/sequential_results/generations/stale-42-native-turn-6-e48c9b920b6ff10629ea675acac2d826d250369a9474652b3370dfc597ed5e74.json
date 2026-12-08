@@ -1,0 +1,23 @@
+{
+  "key": "stale-42-native-turn-6",
+  "sha256": "e48c9b920b6ff10629ea675acac2d826d250369a9474652b3370dfc597ed5e74",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 24.09218107489869,
+  "reply": {
+    "id": "gen-1796602945-GLb8fIdYt7MRaHF7MpgQ",
+    "object": "chat.completion",
+    "created": 1796602945,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open and arm is out of the way\nhome_pose()\nopen_gripper()\n\n# Get the poses and bounding box extents of the red and green cubes\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a valid grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach the red cube from above and grasp it securely\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube straight up to avoid collisions with other objects on the table\nlift_pos = grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, grasp_quat)\n\n# Calculate the target placement position for the red cube (on top of the green cube)\n# We add a little extra clearance (0.015m) to ensure it doesn't collide while approaching\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.015\n\n# Calculate the precise placement position for the gripper, taking into account the initial grasp offset\nplace_pos = target_red_pos + (grasp_pos - red_pos)\n\n# Move above the placement position and descend gently\ngoto_pose(place_pos, grasp_quat, z_approach=0.15)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Move the arm back to the safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

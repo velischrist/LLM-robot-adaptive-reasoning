@@ -1,10 +1,16 @@
 # CaP-X simulation guide
 
-CaP-X checkout: `/workspace/cap-x`. Use its installed `.venv` environment.
+The commands below assume this repository and the [upstream CaP-X checkout](https://github.com/capgym/cap-x) are siblings under `/workspace`. Set up the Franka/robosuite environment using the upstream instructions at the pinned revision. The [recorded dependency versions](experiments/supervisor/final_qmdp_results/study-provenance.json) include Python, MuJoCo, robosuite, and the camera patch hash.
+
+The supervisor experiments use the [Franka camera patch](experiments/supervisor/capx-camera.patch) on CaP-X revision `53e9966`. It refreshes robosuite's camera observations whenever a program calls `get_object_pose` or `sample_grasp_pose`, including in native block execution. On a clean checkout of that revision, apply it once with the following command.
+
+```bash
+git -C /workspace/cap-x apply /workspace/LLM-robot-adaptive-reasoning/experiments/supervisor/capx-camera.patch
+```
 
 ## Run a task
 
-Start the OpenRouter proxy in a separate terminal. The existing `.openrouterkey` file supplies the API key.
+Start the OpenRouter proxy in a separate terminal. For live trials, supply your OpenRouter key in a local `.openrouterkey` file in the CaP-X checkout. The offline paper analysis uses the recorded responses.
 
 ```bash
 cd /workspace/cap-x
@@ -12,7 +18,9 @@ cd /workspace/cap-x
   --key-file .openrouterkey --host 127.0.0.1 --port 8110
 ```
 
-Then run one Franka cube-stacking trial with multi-turn visual feedback:
+The commands below run the native CaP-X block-level baseline. See the [pre-motion hook demonstration](experiments/supervisor/README.md) for the Step 3 replay and verification commands.
+
+Run one ordinary Franka cube-stacking trial with multi-turn visual feedback:
 
 ```bash
 cd /workspace/cap-x

@@ -1,0 +1,22 @@
+{
+  "body_sha256": "b7e292a6ee14e5c05f6f9053eaa053ad9c95690ef2e5646301c59f3dcc9a3431",
+  "camera_sha256": "ec63a3c4ad67627412f1f8f32b5c51ec6a05f6860f1eb3f94f26722850dd8bf5",
+  "effort": null,
+  "http_s": 65.27746624592692,
+  "reply": {
+    "id": "gen-1796506347-7VblhgB8LxN4JIcxlhdi",
+    "object": "chat.completion",
+    "created": 1796506347,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get initial poses to understand the current stacking state\nred_pose, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pose, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\nquat_down = np.array([0.0, 0.0, 1.0, 0.0])\n\n# 1. Grasp green cube (currently on top of red cube) to unstack it\ngreen_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\nopen_gripper()\ngoto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift green cube\nlift_pos = green_grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, green_grasp_quat)\n\n# 2. Place green cube on the table, safely away from the red cube\nsafe_pos = red_pose.copy()\nsafe_pos[1] -= 0.15  # Move 15cm along Y-axis to clear the red cube\n# Calculate placement Z so it drops onto the table (same height as red cube's center)\nsafe_pos[2] = red_pose[2] + (green_grasp_pos[2] - green_pose[2]) + 0.02\n\ngoto_pose(safe_pos, quat_down, z_approach=0.1)\nopen_gripper()\n\n# Lift gripper from green cube to avoid knocking it over\nsafe_lift = safe_pos.copy()\nsafe_lift[2] += 0.15\ngoto_pose(safe_lift, quat_down)\n\n# 3. Grasp red cube\n# Re-query red cube pose just in case, though it hasn't moved\nred_pose, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift red cube\nred_lift_pos = red_grasp_pos.copy()\nred_lift_pos[2] += 0.15\ngoto_pose(red_lift_pos, red_grasp_quat)\n\n# 4. Place red cube on top of green cube\n# Get the new pose of the green cube on the table\ngreen_new_pose, _, _ = get_object_pose(\"green cube\")\n\nplace_pos = green_new_pose.copy()\n# Calculate proper placement height: green center + green half-height + red half-height + red grasp offset + drop margin\nplace_pos[2] = green_new_pose[2] + green_extent[2]/2 + red_extent[2]/2 + (red_grasp_pos[2] - red_pose[2]) + 0.02\n\ngoto_pose(place_pos, quat_down, z_approach=0.1)\nopen_gripper()\n\n# Lift gripper to finish cleanly\nfinal_lift = place_pos.copy()\nfinal_lift[2] += 0.15\ngoto_pose(final_lift, quat_down)\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

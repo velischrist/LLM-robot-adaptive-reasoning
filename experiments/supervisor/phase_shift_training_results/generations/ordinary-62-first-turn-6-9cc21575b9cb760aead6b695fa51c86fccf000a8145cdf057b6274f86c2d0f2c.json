@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-62-first-turn-6",
+  "sha256": "9cc21575b9cb760aead6b695fa51c86fccf000a8145cdf057b6274f86c2d0f2c",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 44.115572578972206,
+  "reply": {
+    "id": "gen-1796614108-axqGTseOyGaD1cD8Wk80",
+    "object": "chat.completion",
+    "created": 1796614108,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Get object poses and extents\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Use standard straight-down gripper orientation\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# Calculate grasp position: centered on red cube, slightly below the top face\ngrasp_pos = red_pos.copy()\ngrasp_pos[2] += (red_extent[2] / 2.0) - 0.01\n\n# Pick up the red cube\nopen_gripper()\ngoto_pose(grasp_pos, down_quat, z_approach=0.15)\nclose_gripper()\n\n# Lift the red cube straight up to avoid knocking other objects\nlift_pos = grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, down_quat)\n\n# Calculate placement position\nplace_pos = green_pos.copy()\n# The distance from the bottom of the red cube to our TCP is (red_extent[2] - 0.01).\n# We want the bottom of the red cube to rest on the top of the green cube.\nplace_pos[2] += (green_extent[2] / 2.0) + red_extent[2] - 0.01 + 0.005\n\n# Place the red cube\ngoto_pose(place_pos, down_quat, z_approach=0.15)\nopen_gripper()\n\n# Return home safely\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

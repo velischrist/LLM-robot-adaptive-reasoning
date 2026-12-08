@@ -1,0 +1,23 @@
+{
+  "key": "stale-34-native-turn-5",
+  "sha256": "4b0a28864fb8f4901c8c206726dd3dbd1f1581fb6df0cbdb3bcec780a32c5cc1",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 18.453028237912804,
+  "reply": {
+    "id": "gen-1796596526-NbcHue44zaqdsER40bHU",
+    "object": "chat.completion",
+    "created": 1796596526,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# 1. Get current object poses and extents\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# 2. Sample grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# 3. Execute grasp\nopen_gripper()\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.15)\nclose_gripper()\n\n# 4. Lift straight up to avoid collisions\nlift_pos = red_grasp_pos + np.array([0.0, 0.0, 0.2])\ngoto_pose(lift_pos, red_grasp_quat)\n\n# 5. Calculate target placement position for the red cube's center\ntarget_red_pos = green_pos.copy()\n# Add the half-extents of both cubes to stack them exactly on top\ntarget_red_pos[2] += (green_ext[2] / 2.0) + (red_ext[2] / 2.0) + 0.005\n\n# 6. Calculate place pose for gripper\n# Maintain the exact relative offset between the gripper and the red cube's center\nplace_pos = target_red_pos + (red_grasp_pos - red_pos)\n\n# 7. Go to place pose and open gripper\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.15)\nopen_gripper()\n\n# 8. Lift up after releasing\nlift_place_pos = place_pos + np.array([0.0, 0.0, 0.2])\ngoto_pose(lift_place_pos, red_grasp_quat)\n\n# 9. Go home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

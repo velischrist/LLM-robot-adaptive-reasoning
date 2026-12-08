@@ -1,0 +1,23 @@
+{
+  "key": "stale-221-native-turn-2",
+  "sha256": "0aebf9a507f6ad5e7bc6142054585edbea839d1ff609a8ac87977051f623e00b",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 126.75143255200237,
+  "reply": {
+    "id": "gen-1796628012-dCwFAokkgWAWn01y5euS",
+    "object": "chat.completion",
+    "created": 1796628012,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Sample a reliable grasp pose for the red cube\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the grasp pose with a top-down approach and grasp the object\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Lift the red cube straight up so it is completely free from other objects\n# This prevents it from shifting and lets us measure its exact pose in the gripper\nlift_pos = red_grasp_pos.copy()\nlift_pos[2] += 0.15\ngoto_pose(lift_pos, red_grasp_quat)\n\n# Measure the red cube's actual pose now that it is securely held in the gripper\n# This accounts for any shifting that occurred during the grasp\nred_pos_held, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Get the green cube's position and size\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the precise offset from the TCP to the red cube's center\n# Since the robot's orientation is unchanged, this offset vector in world frame remains constant\noffset = lift_pos - red_pos_held\n\n# Calculate the target position for the red cube's center\n# We want it aligned in XY with the green cube, resting perfectly on top\ntarget_red_pos = green_pos.copy()\ntarget_red_pos[2] += (green_bbox[2] / 2.0) + (red_bbox[2] / 2.0) + 0.005  # Added a small 5mm drop buffer\n\n# Calculate the target placement position for the TCP by applying the offset\nplacement_pos = target_red_pos + offset\n\n# Move to the placement position with a top-down approach\ngoto_pose(placement_pos, red_grasp_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube on top of the green cube\nopen_gripper()\n\n# Move the arm to a safe home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

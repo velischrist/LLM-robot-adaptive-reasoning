@@ -1,0 +1,36 @@
+{
+  "case": "stale",
+  "seed": 50,
+  "arm": "native",
+  "start": "1e3219a5d5e9495150bda290353a7092b89c8ab424ea893defc2502f490d3629",
+  "status": "finish",
+  "success": true,
+  "total_s": 27.805072797928005,
+  "measured_s": 9.989998707082123,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 17.815074090845883
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to start\nopen_gripper()\n\n# Get grasp pose for the red cube\nred_cube_pos, red_cube_quat = sample_grasp_pose(\"red cube\")\n\n# Move to the red cube and grasp it\ngoto_pose(red_cube_pos, red_cube_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and bounding box extent of the green cube\ngreen_cube_pos, _, green_cube_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate placement position on top of the green cube\nplace_pos = green_cube_pos.copy()\n# Move Z up by half the green cube's height plus a small offset for the red cube's lower half\nplace_pos[2] += green_cube_bbox[2] / 2.0 + 0.03\n\n# Move to the placement position and release the cube\ngoto_pose(place_pos, red_cube_quat, z_approach=0.15)\nopen_gripper()\n\n# Move the robot back to a safe home pose\nhome_pose()",
+  "initial_id": "gen-1796626274-zNXDAxg1fdAMWzFmHNUo",
+  "turns": [
+    {
+      "request": "034ebc9fe6ec73dee32ad5e32fcdaecf8dfde9d64ca7fdb8bef895936bc430cd",
+      "stage": "initial",
+      "key": "initial-50",
+      "id": "gen-1796626274-zNXDAxg1fdAMWzFmHNUo",
+      "seconds": 17.82252728380263
+    },
+    {
+      "request": "c24384f4600e7fc9d19b2b0196d0501aba755384b27a44ac8b184ab549e3f19c",
+      "stage": "automatic",
+      "key": "stale-50-native-turn-1",
+      "id": "gen-1796626683-Up6uOadAnVGtWnPiSDOz",
+      "seconds": 4.012734712800011
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "ef60bc20bf41ea9023db57959083358dd85e81dd0cb6df13d8b9be73d35c194e"
+}

@@ -1,0 +1,43 @@
+{
+  "case": "stale",
+  "seed": 702,
+  "arm": "native",
+  "start": "91aa091a43247241099748e99ef49540f66aff3902493c185bfb90c9cc69bf36",
+  "status": "finish",
+  "success": true,
+  "total_s": 95.27715203398839,
+  "measured_s": 95.27715203398839,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 0.0
+  },
+  "initial_program": "import numpy as np\n\n# Get object poses and dimensions\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Grasp the red cube\nopen_gripper()\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Calculate placement position based on grasp offset\noffset = red_grasp_pos - red_pos\nplace_pos = green_pos + np.array([0, 0, green_bbox[2] / 2 + red_bbox[2] / 2 + 0.002]) + offset\n\n# Place the red cube on top of the green cube\ngoto_pose(place_pos, red_grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Move robot to safe home pose\nhome_pose()",
+  "initial_id": "gen-1796675374-NtaWNZOpb53v1b6fqUXJ",
+  "turns": [
+    {
+      "request": "0f3313aa5b2818361b40a03b271803349c09f093c50b203421bb3b736ba9eb69",
+      "stage": "initial",
+      "key": "initial-702",
+      "id": "gen-1796675374-NtaWNZOpb53v1b6fqUXJ",
+      "seconds": 21.629775308072567
+    },
+    {
+      "request": "ae2ab8aece939386d44b5924ebfa8c53add139fa0bc9bdaa3f989edbddbc0ff5",
+      "stage": "automatic",
+      "key": "stale-702-native-turn-1",
+      "id": "gen-1796675403-tslt83e5EQBmOV7goILu",
+      "seconds": 53.89279691595584
+    },
+    {
+      "request": "1b9b955b18812ab8ca91a7b5b5773f4664216e94cef8402b1529dc010288907b",
+      "stage": "automatic",
+      "key": "stale-702-native-turn-2",
+      "id": "gen-1796675465-yhRszD7ri82LHKARPhVp",
+      "seconds": 4.022369096055627
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "4e534777a7a5e558dea24e23811cb933ba7e9a1474714934149dc5b10572fe8f"
+}

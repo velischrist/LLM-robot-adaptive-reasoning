@@ -1,0 +1,23 @@
+{
+  "key": "ordinary-235-native-turn-5",
+  "sha256": "06ffa6c5f9c873d337f278aeb7bc5c08f36abb0a609fafb9a511bd9fe99b7be2",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 39.353217348922044,
+  "reply": {
+    "id": "gen-1796632462-yZ27Ag6v8OTts5GjxPRd",
+    "object": "chat.completion",
+    "created": 1796632462,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\nopen_gripper()\nhome_pose()\n\nred_pos, red_quat = sample_grasp_pose(\"red cube\")\nred_center, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Pick up red cube\ngoto_pose(red_pos, red_quat, z_approach=0.2)\nclose_gripper()\n\n# Lift the red cube straight up to avoid knocking anything over\ngoto_pose(red_pos + np.array([0.0, 0.0, 0.2]), red_quat)\n\ngreen_center, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate placement position\nplace_pos = np.copy(green_center)\nplace_pos[2] = green_center[2] + green_extent[2] / 2.0 + red_extent[2] / 2.0 + 0.015\n\n# Offset based on grasp relative to Object center\nplace_pos += (red_pos - red_center)\n\n# Go to placement point using z_approach for a smooth vertical drop\ngoto_pose(place_pos, red_quat, z_approach=0.2)\nopen_gripper()\n\n# Lift up again before going home\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.2]), red_quat)\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

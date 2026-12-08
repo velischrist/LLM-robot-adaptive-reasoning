@@ -1,0 +1,36 @@
+{
+  "case": "ordinary",
+  "seed": 47,
+  "arm": "native",
+  "start": "d91a134650445d01ee361d4885148367e7b85840f708776920f3d978987fc1f4",
+  "status": "finish",
+  "success": true,
+  "total_s": 42.759026530897245,
+  "measured_s": 11.774171728873625,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 30.98485480202362
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper to ensure it is ready to grasp\nopen_gripper()\n\n# Get the bounding box extents for both cubes to accurately calculate the placement height\n_, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Sample a grasp pose for the red cube and move to it with a top-down approach\nred_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\ngoto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\n\n# Close the gripper to pick up the red cube\nclose_gripper()\n\n# Calculate the placement position above the green cube\n# The z-offset accounts for half the height of both cubes plus a small margin to prevent collisions\nplace_z_offset = (green_extent[2] / 2.0) + (red_extent[2] / 2.0) + 0.005\nplace_pos = green_pos + np.array([0.0, 0.0, place_z_offset])\n\n# Move to the placement position with a standard gripper-down orientation\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\ngoto_pose(place_pos, down_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube on top of the green cube\nopen_gripper()\n\n# Safely return to the home pose\nhome_pose()",
+  "initial_id": "gen-1796624558-GSAPv7TxfBfgU3mLIfeh",
+  "turns": [
+    {
+      "request": "aacf83cae4f41bc32e059c1c49d1e227c7ffb8c535a6b8ea7e9f6a011142f17d",
+      "stage": "initial",
+      "key": "initial-47",
+      "id": "gen-1796624558-GSAPv7TxfBfgU3mLIfeh",
+      "seconds": 30.992416952038184
+    },
+    {
+      "request": "5e4e2f929f66c7df1aac7bfd039e9a8514bea2a80e160d67ccc3a37ec52c3789",
+      "stage": "automatic",
+      "key": "ordinary-47-native-turn-1",
+      "id": "gen-1796624866-uMvWCQ9lCOnmja3KvM8U",
+      "seconds": 4.0705248080194
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "93bb29c3f2953f534cf9a46b6bf2b29b8c55e53a8e69ce82bd428ab9793e4545"
+}

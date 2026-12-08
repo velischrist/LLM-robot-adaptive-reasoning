@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "6a19a3950f25985f30ff1b5e4217c014b450f4a1bb6fb66da16901638f901fdf",
+  "effort": "high",
+  "program": "import numpy as np\n\n# Maintain current X, Y and lift to a safe height of Z=0.25m\ncurrent_x = 0.414119\ncurrent_y = -0.058708\nquat = np.array([0.0, 0.0, 1.0, 0.0])\n\ngoto_pose(np.array([current_x, current_y, 0.25]), quat)\n\n# Get object poses and their full bounding box extents\ngreen_pos, _, green_extent = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_extent = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate placement Z using the stacking formula\nplace_z = green_pos[2] + green_extent[2]/2 + red_extent[2]/2\nplace_pos = np.array([green_pos[0], green_pos[1], place_z])\n\n# Approach from above and release\ngoto_pose(place_pos, quat, z_approach=0.1)\nopen_gripper()",
+  "response_id": "gen-1796437948-wmoF57oCmI1QDZqfWlPq",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 28.64250558009371
+}

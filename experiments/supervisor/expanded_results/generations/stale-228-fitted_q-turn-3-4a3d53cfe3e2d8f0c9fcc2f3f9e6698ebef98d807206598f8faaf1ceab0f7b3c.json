@@ -1,0 +1,23 @@
+{
+  "key": "stale-228-fitted_q-turn-3",
+  "sha256": "4a3d53cfe3e2d8f0c9fcc2f3f9e6698ebef98d807206598f8faaf1ceab0f7b3c",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 68.77581247803755,
+  "reply": {
+    "id": "gen-1796633754-YBgH4T7SYaw0SE9BvGTK",
+    "object": "chat.completion",
+    "created": 1796633754,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Recover the previous grasp parameters from the logs\nred_pos = np.array([0.69457688, -0.10083917, -0.1156905])\nred_quat = np.array([0.12867338, 0.1173687, -0.9834379, 0.05017579])\n\n# The gripper is currently at this position from the last successful command\ncurrent_gripper_pos = red_pos + np.array([0.0, 0.0, 0.2])\n\n# Get the current poses and extents\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_obj_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Calculate target object position for the red cube\n# Place it centered on top of the green cube with a 5mm drop clearance\ntarget_obj_pos = np.array([\n    green_pos[0],\n    green_pos[1],\n    green_pos[2] + green_ext[2] / 2.0 + red_ext[2] / 2.0 + 0.005\n])\n\n# Determine the required translation and apply it to the gripper\ntranslation = target_obj_pos - red_obj_pos\ntarget_gripper_pos = current_gripper_pos + translation\n\n# Move to the target position with a top-down approach\ngoto_pose(target_gripper_pos, red_quat, z_approach=0.1)\n\n# Release the object\nopen_gripper()\n\n# Retreat straight up\ngoto_pose(target_gripper_pos + np.array([0.0, 0.0, 0.2]), red_quat)\n\n# Return to home\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

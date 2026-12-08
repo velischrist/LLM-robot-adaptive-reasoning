@@ -1,0 +1,23 @@
+{
+  "key": "stale-231-native-turn-3",
+  "sha256": "72d27ca9489bd4f3e96d9840450217053428f1b684044d229109bb2cfbedd89a",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 45.919961949810386,
+  "reply": {
+    "id": "gen-1796631063-Ihynv9DfWQ0YWG58g0lQ",
+    "object": "chat.completion",
+    "created": 1796631063,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Ensure gripper is open before grasping\nopen_gripper()\n\n# Sample a grasp pose for the red cube\nred_cube_pos, red_cube_quat = sample_grasp_pose(\"red cube\")\n\n# Go to the red cube and grasp it\ngoto_pose(red_cube_pos, red_cube_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose of the green cube to calculate stacking position\ngreen_cube_pos, _, green_cube_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate place position:\n# The place TCP Z should be the grasp TCP Z plus the height of the green cube.\n# This ensures the red cube is placed exactly on top of the green cube.\n# We add 5mm (0.005m) clearance to avoid dragging.\nplace_pos = np.array([\n    green_cube_pos[0],\n    green_cube_pos[1],\n    red_cube_pos[2] + green_cube_bbox[2] + 0.005\n])\n\n# Move to the place position\n# Use the same grasp quaternion to avoid rotating the wrist while holding the object\ngoto_pose(place_pos, red_cube_quat, z_approach=0.1)\n\n# Open the gripper to release the red cube\nopen_gripper()\n\n# Move the gripper up slightly to safely detach from the stacked cube\npost_place_pos = place_pos.copy()\npost_place_pos[2] += 0.15\ngoto_pose(post_place_pos, red_cube_quat)\n\n# Return to home pose\nhome_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

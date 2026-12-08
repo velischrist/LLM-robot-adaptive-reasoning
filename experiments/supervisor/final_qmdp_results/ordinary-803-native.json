@@ -1,0 +1,50 @@
+{
+  "case": "ordinary",
+  "seed": 803,
+  "arm": "native",
+  "start": "10980c1059ece30f9874aa447355d20d1c7be2e36b5eaffb6d40827b1870ca9b",
+  "status": "finish",
+  "success": false,
+  "total_s": 161.79818566003814,
+  "measured_s": 143.48618490900844,
+  "replay_adjustment_s": {
+    "perception": 0.0,
+    "model": 18.3120007510297
+  },
+  "initial_program": "import numpy as np\n\n# Open the gripper before approaching\nopen_gripper()\n\n# Sample a grasp pose for the red cube\ngrasp_pos, grasp_quat = sample_grasp_pose(\"red cube\")\n\n# Approach and grasp the red cube\ngoto_pose(grasp_pos, grasp_quat, z_approach=0.1)\nclose_gripper()\n\n# Get the pose and bounding box of the green cube to determine placement height\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\n\n# Calculate the place position on top of the green cube\n# Adding the full Z extent of the green cube to its center position \n# safely accounts for the heights of both cubes assuming TCP is centered\nplace_pos = green_pos.copy()\nplace_pos[2] += green_ext[2]\n\n# Approach and place the red cube\ngoto_pose(place_pos, grasp_quat, z_approach=0.1)\nopen_gripper()\n\n# Return to home pose\nhome_pose()",
+  "initial_id": "gen-1796677602-ZDyXFibXf1rCVk7W9GEJ",
+  "turns": [
+    {
+      "request": "275d623b008502ab48e272b512f07a1f02fec5f6d9f66077eb39656c99f3b68b",
+      "stage": "initial",
+      "key": "initial-803",
+      "id": "gen-1796677602-ZDyXFibXf1rCVk7W9GEJ",
+      "seconds": 18.32020870805718
+    },
+    {
+      "request": "8228e354ab3be0a0b34f904290a005cdbb4df0c978eb0e827f0b00c1510d4ab6",
+      "stage": "automatic",
+      "key": "ordinary-803-native-turn-1",
+      "id": "gen-1796677876-sOiyHBC9C4iddNhvO3Ll",
+      "seconds": 12.971684714080766
+    },
+    {
+      "request": "f9a9d2a6cfac5bfa5dd45202b62f0e708e00fdb6e3e6e9a554f0e6153731de22",
+      "stage": "automatic",
+      "key": "ordinary-803-native-turn-2",
+      "id": "gen-1796677896-BIll69aoZI22tEhVDu0Z",
+      "seconds": 99.7026865449734
+    },
+    {
+      "request": "41a191f6f7e15a6de252de4c4f6eac3958d19364740c7f82b00ffbed53e06d60",
+      "stage": "automatic",
+      "key": "ordinary-803-native-turn-3",
+      "id": "gen-1796678009-TBKxT76d0AN4pJX6NxVB",
+      "seconds": 3.8918617819435894
+    }
+  ],
+  "warnings": [],
+  "first_divergence": null,
+  "decisions": [],
+  "final_state": "ef972bc198d73fe230d0ad336272c4870bc86b11412436ed46277a9e6bdfa89a"
+}

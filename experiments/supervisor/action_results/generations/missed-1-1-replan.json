@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "98b2c4e123c536386074696ef81232f07c8769a755aae18b2b280ce9bbabfc0a",
+  "effort": "medium",
+  "program": "REGENERATE\n```python\nimport numpy as np\n\ngreen_pos, _, green_ext = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_ext = get_object_pose(\"red cube\", return_bbox_extent=True)\n\ndown_quat = np.array([0.0, 0.0, 1.0, 0.0])\n\n# The green cube is currently on top of the red cube. We need to unstack it first.\nopen_gripper()\ngoto_pose(green_pos, down_quat, z_approach=0.1)\nclose_gripper()\n\n# Move green cube to a safe spot on the table\nsafe_spot = np.array([green_pos[0], green_pos[1] + 0.15, red_pos[2]])\ngoto_pose(safe_spot + np.array([0.0, 0.0, 0.1]), down_quat)\ngoto_pose(safe_spot, down_quat)\nopen_gripper()\ngoto_pose(safe_spot + np.array([0.0, 0.0, 0.1]), down_quat)\n\n# Now pick up the red cube\ngoto_pose(red_pos, down_quat, z_approach=0.1)\nclose_gripper()\n\n# Place the red cube on top of the green cube\nplace_pos = safe_spot.copy()\nplace_pos[2] += green_ext[2]\n\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.1]), down_quat)\ngoto_pose(place_pos, down_quat)\nopen_gripper()\ngoto_pose(place_pos + np.array([0.0, 0.0, 0.1]), down_quat)\n```",
+  "response_id": "gen-1796501449-h9iw7VZkS1o5rd7iho8v",
+  "model": "google/gemini-3.1-pro-preview",
+  "finish_reason": "stop",
+  "seconds": 39.44510767492466
+}

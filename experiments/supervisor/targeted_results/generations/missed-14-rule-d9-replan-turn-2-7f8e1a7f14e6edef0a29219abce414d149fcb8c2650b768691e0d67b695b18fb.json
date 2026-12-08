@@ -1,0 +1,23 @@
+{
+  "key": "missed-14-rule-d9-replan-turn-2",
+  "sha256": "7f8e1a7f14e6edef0a29219abce414d149fcb8c2650b768691e0d67b695b18fb",
+  "model": "google/gemini-3.1-pro-preview",
+  "effort": null,
+  "seconds": 65.52633556397632,
+  "reply": {
+    "id": "gen-1796520411-yLjnctdfrDn9Kv4aRxVU",
+    "object": "chat.completion",
+    "created": 1796520411,
+    "model": "google/gemini-3.1-pro-preview",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "REGENERATE\n```python\nimport numpy as np\n\n# Recover from any previous state\nopen_gripper()\nhome_pose()\n\ngreen_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\nred_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n# Check if red is already on top of green\ndist_xy = np.linalg.norm(green_pos[:2] - red_pos[:2])\nif dist_xy < 0.05 and red_pos[2] > green_pos[2]:\n    pass\nelse:\n    # If green is on red, unstack green\n    if dist_xy < 0.05 and green_pos[2] > red_pos[2]:\n        green_grasp_pos, green_grasp_quat = sample_grasp_pose(\"green cube\")\n        goto_pose(green_grasp_pos, green_grasp_quat, z_approach=0.1)\n        close_gripper()\n        \n        green_target_pos = np.copy(green_pos)\n        green_target_pos[1] -= 0.15\n        table_z = red_pos[2] - red_bbox[2]/2\n        green_target_pos[2] = table_z + np.max(green_bbox)/2 + 0.01\n        \n        green_grasp_offset = green_grasp_pos - green_pos\n        green_place_pos = green_target_pos + green_grasp_offset\n        goto_pose(green_place_pos, green_grasp_quat, z_approach=0.1)\n        open_gripper()\n        home_pose()\n        \n        # Update poses after unstacking\n        green_pos, _, green_bbox = get_object_pose(\"green cube\", return_bbox_extent=True)\n        red_pos, _, red_bbox = get_object_pose(\"red cube\", return_bbox_extent=True)\n\n    # Grasp red and place it on top of green\n    red_grasp_pos, red_grasp_quat = sample_grasp_pose(\"red cube\")\n    goto_pose(red_grasp_pos, red_grasp_quat, z_approach=0.1)\n    close_gripper()\n\n    red_target_pos = np.copy(green_pos)\n    # Use max dimensions and add a small clearance offset to avoid collisions\n    red_target_pos[2] = green_pos[2] + np.max(green_bbox)/2 + np.max(red_bbox)/2 + 0.02\n\n    red_grasp_offset = red_grasp_pos - red_pos\n    red_place_pos = red_target_pos + red_grasp_offset\n\n    goto_pose(red_place_pos, red_grasp_quat, z_approach=0.1)\n    open_gripper()\n    home_pose()\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}
